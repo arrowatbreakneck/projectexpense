@@ -1,0 +1,433 @@
+
+import { useEffect, useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import CreateExpense from "./Createexpenseform";
+import {
+  FaRedo,
+  FaChartPie,
+  FaWallet,
+  FaFileAlt,
+  FaPlusCircle,
+  FaUserEdit,
+  FaEnvelope,
+  FaCamera,
+  FaSave,
+  FaTimes,
+} from "react-icons/fa";
+
+const ProfilePage = () => {
+  const navigate = useNavigate();
+  const [user, setUser] = useState<{
+    fullname: string;
+    email: string;
+    profilePic?: string;
+  } | null>(null);
+
+  const [alter, setalter] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newPic, setNewPic] = useState("");
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const res = await fetch(
+          "http://localhost:8000/api/profile/userProfile",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          }
+        );
+
+        if (!res.ok) throw new Error("Failed to fetch profile");
+
+        const data = await res.json();
+
+        setUser(data);
+        setNewName(data.fullname ?? "");
+        setNewPic(data.profilePic ?? "");
+      } catch (err) {
+        console.error("Error fetching profile:", err);
+      }
+    };
+
+    fetchProfile();
+  }, []);
+
+const handleBudget =()=>{
+  navigate("/CreateBudget");
+}
+
+  const handleSave = async () => {
+    try {
+      const updatePro = await fetch(
+        "http://localhost:8000/api/profile/updateProfile",
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({
+            fullname: newName,
+            profilePic: newPic || user?.profilePic,
+          }),
+        }
+      );
+
+      if (!updatePro.ok) {
+        throw new Error("Failed to update profile");
+      }
+
+      const updated = await updatePro.json();
+      setUser(updated);
+      setNewName(updated.fullname ?? "");
+      setNewPic(updated.profilePic ?? "");
+      setalter(false);
+    } catch (err) {
+      console.error("Error updating profile:", err);
+    }
+  };
+
+  const navItems = [
+    { label: "Recurring Expense", icon: FaRedo },
+    { label: "Budgeting", icon: FaWallet },
+    { label: "Financial Planning", icon: FaChartPie },
+    { label: "Financial Report", icon: FaFileAlt },
+    { label: "Add Expense", icon: FaPlusCircle },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-violet-100 text-slate-800">
+      
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div className="flex items-center gap-3">
+            <div >
+              {/* <FaChartPie /> */}
+            </div>
+
+            {/* <div> */}
+              {/* <h1 className="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
+                Fina<span className="text-indigo-600">nsio</span>
+              </h1>
+              <p className="text-xs text-slate-500">
+                Your personal finance space
+              </p> */}
+                 <a href="/profilePage" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                className="h-6 w-6 text-white"
+              >
+                <path
+                  d="M4 17V7l5 6 3-4 3 4 5-6v10"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              finansio<span className="text-indigo-400">.</span>
+            </span>
+          </a>
+            </div>
+          {/* </div> */}
+
+         
+          <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-wrap lg:justify-end lg:overflow-visible lg:pb-0">
+            {navItems.map(({ label, icon: Icon }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={
+                  label === "Add Expense"
+                    ? () => {
+                        navigate("/CreateExpense") 
+                        }: label === "Budgeting" ? ()=>{
+                          navigate("/displaybudget")
+                      }: label === "Financial Planning" ? ()=>{
+                        navigate("/finplanning")
+                      } :  label === "Financial Report" ? ()=>{
+                        navigate("/financialReport")}:undefined 
+                    
+                    
+                }
+                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-200 sm:px-4 ${
+                  label === "Add Expense"
+                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:-translate-y-0.5 hover:shadow-lg"
+                    : "border border-slate-100 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+                }`}
+              >
+                <Icon className="text-base" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+<section className="w-full px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+  <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center rounded-2xl border border-indigo-100 bg-white/80 px-5 py-6 text-center shadow-md shadow-indigo-100/50 sm:px-8 sm:py-7 md:flex-row md:justify-between md:text-left lg:px-10 lg:py-8">
+    
+    <div className="mb-5 md:mb-0 md:mr-6">
+      <h3 className="text-lg font-bold text-slate-800 sm:text-xl lg:text-2xl">
+        Add Your Income
+      </h3>
+
+      <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+        Add your income to help us to give a financial report for you.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      onClick={() => navigate("/addingincome")}
+      className="inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:w-auto sm:px-8 sm:py-3.5 sm:text-base"
+    >
+      Add Your Income
+    </button>
+     </div>
+</section>
+      
+      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+        {/* Welcome banner */}
+        <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200/60 sm:p-9 lg:p-10">
+          <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-24 right-36 h-48 w-48 rounded-full bg-violet-300/20" />
+
+          <div className="relative z-10 max-w-2xl">
+            <p className="mb-2 text-sm font-medium tracking-wide text-indigo-100">
+              YOUR FINANCIAL DASHBOARD
+            </p>
+
+            <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
+              Welcome back{user?.fullname ? `, ${user.fullname}` : ""}!
+            </h2>
+
+            <p className="mt-3 max-w-lg text-sm leading-6 text-indigo-100 sm:text-base">
+              Manage your profile and keep your financial journey organized,
+              one step at a time.
+            </p>
+          </div>
+
+          <FaChartPie className="absolute bottom-5 right-6 hidden text-7xl text-white/15 sm:block lg:right-12 lg:text-8xl" />
+        </section>
+
+       
+        <section className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
+        
+          <div className="rounded-3xl border border-white bg-white/90 p-6 shadow-lg shadow-indigo-100/70 sm:p-8 lg:col-span-2">
+            <div className="mb-7 flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-lg text-indigo-600">
+                <FaUserEdit />
+              </div>
+
+              <div>
+                <h3 className="text-xl font-bold text-slate-800">
+                  My Profile
+                </h3>
+                <p className="text-sm text-slate-500">
+                  Manage your personal information
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+              
+              <div className="relative shrink-0">
+                <img
+                  src={
+                    user?.profilePic ||
+                    newPic ||
+                    "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
+                  }
+                  alt="Profile"
+                  className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg ring-2 ring-indigo-200 sm:h-36 sm:w-36"
+                />
+
+                <div className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-sm text-white shadow">
+                  <FaCamera />
+                </div>
+              </div>
+
+              
+              <div className="w-full min-w-0 flex-1 text-center sm:text-left">
+                {alter ? (
+                  <div className="space-y-5">
+                    <div>
+                      <label
+                        htmlFor="fullname"
+                        className="mb-2 block text-sm font-semibold text-slate-700"
+                      >
+                        Fullname
+                      </label>
+                      <input
+                        id="fullname"
+                        type="text"
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                        placeholder="Enter your full name"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="profilePic"
+                        className="mb-2 block text-sm font-semibold text-slate-700"
+                      >
+                       paste img address here 
+                      </label>
+                      <input
+                        id="profilePic"
+                        type="text"
+                        value={newPic}
+                        onChange={(e) => setNewPic(e.target.value)}
+                        placeholder="Paste an image URL"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
+                      <button
+                        type="button"
+                        onClick={handleSave}
+                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-lg"
+                      >
+                        <FaSave />
+                        Save Changes
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewName(user?.fullname ?? "");
+                          setNewPic(user?.profilePic ?? "");
+                          setalter(false);
+                        }}
+                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                      >
+                        <FaTimes />
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {/* <p className="mb-1 text-sm font-medium text-indigo-600">
+                      Profile owner
+                    </p> */}
+
+                    <h3 className="break-words text-2xl font-extrabold text-slate-800 sm:text-3xl">
+                      {user ? user.fullname : "Loading your profile..."}
+                    </h3>
+
+                    {user?.email && (
+                      <p className="mt-3 flex min-w-0 items-center justify-center gap-2 break-all text-sm text-slate-500 sm:justify-start">
+                        <FaEnvelope className="shrink-0 text-indigo-400" />
+                        {user.email}
+                      </p>
+                    )}
+
+                    <p className="mt-4 text-sm leading-6 text-slate-500">
+                      Keep your personal details up to date for a more
+                      personalized experience.
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setalter(true)}
+                      disabled={!user}
+                      className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-50 px-5 py-3 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <FaUserEdit />
+                      Edit Profile
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Quick actions card */}
+          <aside className="rounded-3xl border border-white bg-white/90 p-6 shadow-lg shadow-indigo-100/70 sm:p-8">
+            <div className="mb-6">
+              <h3 className="text-xl font-bold text-slate-800">
+                Quick Actions
+              </h3>
+              <p className="mt-1 text-sm text-slate-500">
+                Jump into your finances
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 rounded-2xl bg-indigo-50 p-4 transition hover:bg-indigo-100">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-lg text-white">
+                  <FaRedo />
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-800">
+                    Recurring Expense
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Manage regular payments
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-2xl bg-violet-50 p-4 transition hover:bg-violet-100">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-lg text-white">
+                  <FaWallet />
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-800" onClick={handleBudget}>Budgeting</p>
+                  <p className="text-xs text-slate-500">
+                    Organize your spending
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-2xl bg-sky-50 p-4 transition hover:bg-sky-100">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-lg text-white">
+                  <FaChartPie />
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-800">
+                    Financial Planning
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Plan your financial goals
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-4 transition hover:bg-amber-100">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-lg text-white">
+                  <FaFileAlt />
+                </div>
+                <div>
+                  <p className="font-semibold text-slate-800">
+                    Financial Report
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Review your finances
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <footer className="py-8 text-center text-xs text-slate-400">
+          Made for a clearer view of your finances.
+        </footer>
+      </main>
+    </div>
+  );
+};
+
+export default ProfilePage;
