@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useFormik } from "formik";
+import { useNavigate } from "react-router-dom";
 
 const DEFAULT_CATEGORIES = [
   "Food",
@@ -30,6 +31,7 @@ const CreateBudget = () => {
   const [showCustomCategory, setShowCustomCategory] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const categories = [...DEFAULT_CATEGORIES, ...customCategories];
 
@@ -106,7 +108,12 @@ const CreateBudget = () => {
   }
 
   console.log("Success:", data);
+ 
+  formik.resetForm();
   setMessage("success");
+  setTimeout(()=>{
+   setMessage(null);
+ },5000);
 } catch (error) {
   console.error("Request failed:", error);
   setMessage("Unable to connect to the server");
@@ -193,55 +200,94 @@ const CreateBudget = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <a href="/profilePage" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.3"
-                className="h-6 w-6 text-white"
-              >
-                <path
-                  d="M4 17V7l5 6 3-4 3 4 5-6v10"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+   <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
+  {/* Navbar */}
+  <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
+    <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
-            <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
-              finansio<span className="text-indigo-400">.</span>
-            </span>
-          </a>
-
-          <a
-            href="/profilePage"
-            aria-label="Go to home page"
-            className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-5"
+      {/* App Name - LEFT */}
+      <a
+        href="/profilePage"
+        className="flex items-center gap-3"
+      >
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.3"
+            className="h-6 w-6 text-white"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="h-5 w-5"
-            >
-              <path
-                d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            Home
-          </a>
+            <path
+              d="M4 17V7l5 6 3-4 3 4 5-6v10"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </div>
-      </nav>
 
+        <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
+          finansio<span className="text-indigo-400">.</span>
+        </span>
+      </a>
+
+      {/* Back + Home - RIGHT */}
+      <div className="flex items-center gap-2 sm:gap-3">
+
+        {/* Back Button */}
+        <button
+          type="button"
+          onClick={() => navigate("/displaybudget")}
+          aria-label="Go back"
+          className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-violet-400/50 hover:bg-violet-500/20 hover:text-white sm:px-4"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className="h-5 w-5 transition-transform group-hover:-translate-x-1"
+          >
+            <path
+              d="M19 12H5m7 7-7-7 7-7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          <span className="hidden sm:inline">
+            Back
+          </span>
+        </button>
+
+        {/* Home Button */}
+        <a
+          href="/profilePage"
+          aria-label="Go to home page"
+          className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-4"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className="h-5 w-5"
+          >
+            <path
+              d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          <span className="hidden sm:inline">
+            Home
+          </span>
+        </a>
+
+      </div>
+    </div>
+  </nav>
       <main className="relative isolate min-h-[calc(100vh-72px)] overflow-hidden px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         {/* Background decoration */}
         <div className="pointer-events-none absolute -right-24 -top-20 -z-10 h-72 w-72 rounded-full bg-violet-300/30 blur-3xl sm:h-96 sm:w-96" />
