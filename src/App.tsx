@@ -9,6 +9,7 @@ import DisplayExpense from './components/displayExpense'
 import FinancialReport from './components/financial Report'
 import IncomeForm from './components/incomepage'
 import DisplayBudget from './components/displaybudgets'
+import IntroPage from './components/intro'
 function App() {
   
 
@@ -17,7 +18,8 @@ function App() {
     <BrowserRouter>
 
 <Routes>
-  <Route path= "/" element = {<Home/>}/>
+  <Route path= "/" element = {<IntroPage/>}/>
+  <Route path= "/home" element = {<Home/>}/>
   <Route path="/CreateExpense" element={<CreateExpense />} />
   <Route path = "/profilePage" element = {<ProfilePage/>} />
   <Route path = "/CreateBudget" element = {<CreateBudget/>} />
@@ -26,6 +28,8 @@ function App() {
 <Route path = "/displayingExpense"  element = {<DisplayExpense/>}/>
 <Route path = "/financialReport" element = {<FinancialReport/>}/>
 <Route path = "/addingincome" element = {<IncomeForm/>}/>
+
+
 </Routes>
 
     </BrowserRouter>
