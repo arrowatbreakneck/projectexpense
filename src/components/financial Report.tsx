@@ -116,9 +116,7 @@ interface ReportData {
       .filter((expense) => expense.amount > 0);
   };
 
-  // --------------------------------------------------
-  // Get expenses from backend
-  // --------------------------------------------------
+  
   const fetchExpenses = async () => {
     const token = localStorage.getItem("token");
 
@@ -140,13 +138,11 @@ interface ReportData {
     return response.json();
   };
 
-  // --------------------------------------------------
-  // Get income from backend
-  // --------------------------------------------------
+ 
   const fetchIncome = async (): Promise<IncomeResponse | number | string> => {
     const token = localStorage.getItem("token");
 
-    const response = await fetch("http://localhost:8000/income/showincome", {
+    const response = await fetch("http://localhost:8000/api/income/getIncome", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -176,9 +172,7 @@ interface ReportData {
     return Number.isFinite(income) ? income : 0;
   };
 
-  // --------------------------------------------------
-  // Generate report automatically when page opens
-  // --------------------------------------------------
+
   const generateReport = async () => {
     setLoading(true);
     setError("");
@@ -198,7 +192,7 @@ interface ReportData {
         0
       );
 
-      // Category-wise expenses
+      
       const categoryMap: Record<string, number> = {};
 
       expenses.forEach((expense) => {
@@ -216,7 +210,7 @@ interface ReportData {
         })
       );
 
-      // Monthly expenses
+     
       const monthlyMap: Record<string, number> = {};
 
       expenses.forEach((expense) => {
@@ -238,10 +232,10 @@ interface ReportData {
         })
       );
 
-      // Remaining money
+      
       const remaining = income - totalExpense;
 
-      // Expense percentage
+      
       const expensePercentage =
         income > 0 ? (totalExpense / income) * 100 : 0;
 
@@ -268,9 +262,7 @@ interface ReportData {
     generateReport();
   }, []);
 
-  // --------------------------------------------------
-  // Advice based on income vs expense
-  // --------------------------------------------------
+  
   const getAdvice = () => {
     if (!reportData) return [];
 
@@ -422,9 +414,7 @@ interface ReportData {
           </p>
         </div>
 
-        {/* =================================================
-            REPORT
-        ================================================== */}
+      
         {loading && !reportData && (
           <div className="mx-auto max-w-xl">
             <div className="rounded-2xl bg-white p-8 text-center shadow-xl ring-1 ring-indigo-50">
@@ -449,9 +439,9 @@ interface ReportData {
 
         {reportData && (
           <>
-            {/* SUMMARY CARDS */}
+            
             <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {/* Income */}
+            
               <div className="rounded-2xl bg-white p-5 shadow-md transition hover:-translate-y-1 hover:shadow-xl">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-500">
@@ -472,7 +462,7 @@ interface ReportData {
                 </p>
               </div>
 
-              {/* Expenses */}
+              
               <div className="rounded-2xl bg-white p-5 shadow-md transition hover:-translate-y-1 hover:shadow-xl">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-500">
@@ -493,7 +483,7 @@ interface ReportData {
                 </p>
               </div>
 
-              {/* Remaining */}
+            
               <div className="rounded-2xl bg-white p-5 shadow-md transition hover:-translate-y-1 hover:shadow-xl">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-500">
@@ -522,7 +512,7 @@ interface ReportData {
                 </p>
               </div>
 
-              {/* Expense ratio */}
+             
               <div className="rounded-2xl bg-white p-5 shadow-md transition hover:-translate-y-1 hover:shadow-xl">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-500">
@@ -552,9 +542,7 @@ interface ReportData {
               </div>
             </div>
 
-            {/* =================================================
-                CHARTS
-            ================================================== */}
+           
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
               {/* CATEGORY PIE CHART */}
               <div className="rounded-2xl bg-white p-5 shadow-md sm:p-6">
@@ -722,9 +710,7 @@ interface ReportData {
               </div>
             </div>
 
-            {/* =================================================
-                FINANCIAL ADVICE
-            ================================================== */}
+            
             <section className="mt-8">
               <div className="mb-5">
                 <p className="text-sm font-semibold uppercase tracking-wider text-indigo-500">
@@ -772,7 +758,7 @@ interface ReportData {
               </div>
             </section>
 
-            {/* REFRESH REPORT */}
+           
             <div className="mt-8 text-center">
               <button
                 type="button"

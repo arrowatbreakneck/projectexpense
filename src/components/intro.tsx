@@ -5,7 +5,7 @@ const IntroPage = () => {
   const navigate = useNavigate();
 
   const goToProfile = () => {
-    navigate("/profilepage");
+    navigate("/home");
   };
 
   return (
