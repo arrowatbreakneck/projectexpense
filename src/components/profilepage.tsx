@@ -151,7 +151,7 @@ const handleBudget =()=>{
                         }: label === "Budgeting" ? ()=>{
                           navigate("/displaybudget")
                       }: label === "Financial Planning" ? ()=>{
-                        navigate("/finplanning")
+                        navigate("/Goals")
                       } :  label === "Financial Report" ? ()=>{
                         navigate("/financialReport")}:undefined 
                     
