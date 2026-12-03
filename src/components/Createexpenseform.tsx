@@ -109,53 +109,83 @@ const CreateExpense = () => {
     <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
       {/* Navbar */}
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* App Logo */}
-          <a href="/profilePage" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.3"
-                className="h-6 w-6 text-white"
-              >
-                <path
-                  d="M4 17V7l5 6 3-4 3 4 5-6v10"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
-            <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
-              finansio<span className="text-indigo-400">.</span>
-            </span>
-          </a>
+  <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
-          {/* //Home Button */}
-          <a
-            href="/profilePage"
-            aria-label="Go to home page"
-            className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition duration-200 hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-5"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="h-5 w-5 transition-transform group-hover:-translate-y-0.5"
-            >
-              <path
-                d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Home</span>
-          </a>
-        </div>
-      </nav>
+    {/* App Logo */}
+    <a href="/profilePage" className="flex items-center gap-3">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.3"
+          className="h-6 w-6 text-white"
+        >
+          <path
+            d="M4 17V7l5 6 3-4 3 4 5-6v10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+
+      <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
+        finansio<span className="text-indigo-400">.</span>
+      </span>
+    </a>
+
+    {/* Back and Home Buttons */}
+    <div className="flex items-center gap-2 sm:gap-3">
+
+      {/* Back Button */}
+      <button
+        type="button"
+        onClick={() => window.history.back()}
+        className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition duration-200 hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-5"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          className="h-5 w-5 transition-transform group-hover:-translate-x-1"
+        >
+          <path
+            d="M19 12H5m7 7-7-7 7-7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span>Back</span>
+      </button>
+
+      {/* Home Button */}
+      <a
+        href="/profilePage"
+        aria-label="Go to home page"
+        className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition duration-200 hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-5"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          className="h-5 w-5 transition-transform group-hover:-translate-y-0.5"
+        >
+          <path
+            d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span>Home</span>
+      </a>
+
+    </div>
+  </div>
+</nav>
 
 <div className="bg-[#f5f6ff] px-4 pt-5 sm:px-6 sm:pt-6 lg:px-8">
   <div className="mx-auto flex max-w-6xl justify-center">

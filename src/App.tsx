@@ -11,6 +11,7 @@ import IncomeForm from './components/incomepage'
 import DisplayBudget from './components/displaybudgets'
 import IntroPage from './components/intro'
 import DisplayGoals from './components/Goals'
+import ReccuringExpense from './components/reccuring'
 function App() {
   
 
@@ -30,6 +31,7 @@ function App() {
 <Route path = "/financialReport" element = {<FinancialReport/>}/>
 <Route path = "/addingincome" element = {<IncomeForm/>}/>
 <Route path = "/Goals" element = {<DisplayGoals/>}/>
+<Route path = "/reccExp" element = {<ReccuringExpense/>}/>
 
 
 

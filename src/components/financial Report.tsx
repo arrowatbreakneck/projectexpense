@@ -68,10 +68,7 @@ interface ReportData {
   }[];
   period: string;
 }
-  // --------------------------------------------------
-  // Convert different possible API response structures
-  // into a common expense format
-  // --------------------------------------------------
+  
   const normalizeExpenses = (response: ExpenseResponse | Expense[]) => {
     let expenses: Expense[] = [];
 
@@ -373,18 +370,11 @@ interface ReportData {
 
           {/* Right buttons */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => (window.location.href = "/")}
-              className="rounded-lg border border-gray-600 px-3 py-2 text-sm font-medium text-gray-200 transition hover:bg-gray-700 sm:px-5"
-            >
-              <span className="hidden sm:inline">← Back</span>
-              <span className="sm:hidden">←</span>
-            </button>
+            
 
             <button
               type="button"
-              onClick={() => (window.location.href = "/home")}
+              onClick={() => (window.location.href = "/profilePage")}
               className="rounded-lg bg-gradient-to-r from-indigo-500 to-violet-600 px-3 py-2 text-sm font-semibold text-white shadow-md transition hover:scale-[1.02] hover:from-indigo-600 hover:to-violet-700 sm:px-5"
             >
               <span className="hidden sm:inline">Home</span>
@@ -394,9 +384,7 @@ interface ReportData {
         </div>
       </nav>
 
-      {/* =====================================================
-          MAIN
-      ====================================================== */}
+      
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* PAGE TITLE */}
         <div className="mb-7 text-center sm:mb-10">

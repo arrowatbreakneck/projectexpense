@@ -2,10 +2,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  FaChartPie,
-  FaWallet,
-  FaRedo,
-  FaFileAlt,
   FaPlusCircle,
   FaBullseye,
   FaCalendarAlt,
@@ -63,9 +59,6 @@ const DisplayGoals = () => {
 
         const data = await response.json();
 
-        // Handles both:
-        // 1. API returns an array directly
-        // 2. API returns { goals: [...] }
         if (Array.isArray(data)) {
           setGoals(data);
         } else if (Array.isArray(data.goals)) {
@@ -85,19 +78,11 @@ const DisplayGoals = () => {
   }, []);
 
   const getGoalName = (goal: Goal) => {
-    return (
-      goal.goalName ||
-      goal.name ||
-      goal.title ||
-      "Financial Goal"
-    );
+    return goal.goalName || goal.name || goal.title || "Financial Goal";
   };
 
   const getGoalAmount = (goal: Goal) => {
-    const amount =
-      goal.targetAmount ??
-      goal.amount ??
-      goal.target;
+    const amount = goal.targetAmount ?? goal.amount ?? goal.target;
 
     if (amount === undefined || amount === null) {
       return "Amount not specified";
@@ -130,81 +115,62 @@ const DisplayGoals = () => {
     });
   };
 
-  const navItems = [
-    { label: "Recurring Expense", icon: FaRedo },
-    { label: "Budgeting", icon: FaWallet },
-    { label: "Financial Planning", icon: FaChartPie },
-    { label: "Financial Report", icon: FaFileAlt },
-    { label: "Add Expense", icon: FaPlusCircle },
-  ];
-
-  const handleNavigation = (label: string) => {
-    if (label === "Add Expense") {
-      navigate("/CreateExpense");
-    } else if (label === "Budgeting") {
-      navigate("/displaybudget");
-    } else if (label === "Financial Planning") {
-      navigate("/finplanning");
-    } else if (label === "Financial Report") {
-      navigate("/financialReport");
-    }
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-violet-100 text-slate-800">
 
       {/* ================= NAVBAR ================= */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
-          {/* Logo */}
-          <div className="flex items-center gap-3">
-            <a
-              href="/profilePage"
-              className="flex items-center gap-3"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  className="h-6 w-6 text-white"
-                >
-                  <path
-                    d="M4 17V7l5 6 3-4 3 4 5-6v10"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                finansio<span className="text-indigo-400">.</span>
-              </span>
-            </a>
-          </div>
-
-          {/* Navigation */}
-          <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-wrap lg:justify-end lg:overflow-visible lg:pb-0">
-            {navItems.map(({ label, icon: Icon }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => handleNavigation(label)}
-                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-200 sm:px-4 ${
-                  label === "Financial Planning"
-                    ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:-translate-y-0.5 hover:shadow-lg"
-                    : "border border-slate-100 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-                }`}
+          
+          <a href="/profilePage" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                className="h-6 w-6 text-white"
               >
-                <Icon className="text-base" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </nav>
+                <path
+                  d="M4 17V7l5 6 3-4 3 4 5-6v10"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+
+            <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              finansio<span className="text-indigo-400">.</span>
+            </span>
+          </a>
+
+          
+          <a
+            href="/profilePage"
+            aria-label="Go to home page"
+            className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition duration-200 hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-5"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              className="h-5 w-5 transition-transform group-hover:-translate-y-0.5"
+            >
+              <path
+                d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <span>Home</span>
+          </a>
+
         </div>
-      </header>
+      </nav>
 
       {/* ================= CREATE GOAL BUTTON ================= */}
       <section className="w-full px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
@@ -228,7 +194,7 @@ const DisplayGoals = () => {
 
           <button
             type="button"
-            onClick={() => navigate("/createGoals")}
+            onClick={() => navigate("/finplanning")}
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg sm:w-auto sm:px-8 sm:py-3.5 sm:text-base"
           >
             <FaPlusCircle />
@@ -237,10 +203,10 @@ const DisplayGoals = () => {
         </div>
       </section>
 
-      {/* ================= MAIN CONTENT ================= */}
+      {/* ================= MAIN ================= */}
       <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
 
-        {/* Hero */}
+        {/* ================= HERO ================= */}
         <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200/60 sm:p-9 lg:p-10">
 
           <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-white/10" />
@@ -303,7 +269,7 @@ const DisplayGoals = () => {
           </div>
         )}
 
-        {/* ================= EMPTY STATE ================= */}
+        {/* ================= EMPTY ================= */}
         {!loading && !error && goals.length === 0 && (
           <div className="rounded-3xl border border-indigo-100 bg-white/90 p-8 text-center shadow-lg shadow-indigo-100/60 sm:p-12">
 
@@ -389,7 +355,7 @@ const DisplayGoals = () => {
               <div className="rounded-2xl border border-sky-100 bg-white/90 p-5 shadow-md shadow-sky-100/50 sm:col-span-2 lg:col-span-1">
                 <div className="flex items-center gap-4">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-100 text-lg text-sky-600">
-                    <FaChartPie />
+                    <FaBullseye />
                   </div>
 
                   <div>

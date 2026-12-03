@@ -56,7 +56,7 @@ const ProfilePage = () => {
   }, []);
 
 const handleBudget =()=>{
-  navigate("/CreateBudget");
+   navigate("/displaybudget");
 }
 
   const handleSave = async () => {
@@ -153,7 +153,9 @@ const handleBudget =()=>{
                       }: label === "Financial Planning" ? ()=>{
                         navigate("/Goals")
                       } :  label === "Financial Report" ? ()=>{
-                        navigate("/financialReport")}:undefined 
+                        navigate("/financialReport")}:  label === "Recurring Expense" ? ()=>{
+                        navigate("/reccExp")}:undefined 
+
                     
                     
                 }
@@ -370,7 +372,9 @@ const handleBudget =()=>{
                   <FaRedo />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-slate-800" onClick={()=>{
+                    navigate("/reccExp")
+                  }}>
                     Recurring Expense
                   </p>
                   <p className="text-xs text-slate-500">
@@ -396,7 +400,9 @@ const handleBudget =()=>{
                   <FaChartPie />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-slate-800" onClick={()=>{
+                    navigate("/Goals")
+                  }}>
                     Financial Planning
                   </p>
                   <p className="text-xs text-slate-500">
@@ -410,7 +416,9 @@ const handleBudget =()=>{
                   <FaFileAlt />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-800">
+                  <p className="font-semibold text-slate-800" onClick={()=>{
+                    navigate("/financialReport")
+                  }}>
                     Financial Report
                   </p>
                   <p className="text-xs text-slate-500">
