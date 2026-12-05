@@ -431,16 +431,10 @@ const DisplayBudget = () => {
 
       </nav>
 
-      {/* ==========================================
-          MAIN
-      ========================================== */}
-
+      
       <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
 
-        {/* ==========================================
-            HERO
-        ========================================== */}
-
+       
         <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200/60 sm:p-9 lg:p-10">
 
           <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-white/10" />
@@ -471,10 +465,7 @@ const DisplayBudget = () => {
 
         </section>
 
-        {/* ==========================================
-            ERROR
-        ========================================== */}
-
+        
         {error && (
           <div className="mb-6 rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm font-medium text-red-600">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -495,9 +486,7 @@ const DisplayBudget = () => {
           </div>
         )}
 
-        {/* ==========================================
-            SUMMARY
-        ========================================== */}
+        
 
         <section className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
 
@@ -559,9 +548,6 @@ const DisplayBudget = () => {
 
         </section>
 
-        {/* ==========================================
-            SECTION HEADER
-        ========================================== */}
 
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
@@ -599,9 +585,7 @@ const DisplayBudget = () => {
 
         </div>
 
-        {/* ==========================================
-            EMPTY STATE
-        ========================================== */}
+       
 
         {budgets.length === 0 && !error && (
           <div className="rounded-3xl border border-white bg-white/90 px-6 py-14 text-center shadow-lg">

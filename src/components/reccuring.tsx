@@ -17,7 +17,7 @@ const reccuringExpense = () => {
             method: "POST",
             headers: {
               "content-type": "application/json",
-              Authorization: `bearer ${localStorage.getItem("token")}`,
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
             body: JSON.stringify(values),
           }
