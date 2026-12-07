@@ -71,7 +71,7 @@ const DisplayReccuringExpense = () => {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API}/getReccings`, {
+      const response = await fetch(`${API}/getRecc`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${getToken()}`,
@@ -155,7 +155,7 @@ const DisplayReccuringExpense = () => {
     return "Active";
   };
 
-  // Open edit modal with existing EMI details
+  
   const handleEdit = (expense: RecurringExpense) => {
     setEditingExpense(expense);
     setActionError("");
@@ -197,7 +197,7 @@ const DisplayReccuringExpense = () => {
       setSaving(true);
       setActionError("");
 
-      const response = await fetch(`${API}/editReccings`, {
+      const response = await fetch(`${API}/editReccurings`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -240,7 +240,7 @@ const DisplayReccuringExpense = () => {
       setDeletingId(id);
       setActionError("");
 
-      const response = await fetch(`${API}/deleteReccing`, {
+      const response = await fetch(`${API}/deleteReccuring`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",

@@ -154,7 +154,7 @@ const handleBudget =()=>{
                         navigate("/Goals")
                       } :  label === "Financial Report" ? ()=>{
                         navigate("/financialReport")}:  label === "Recurring Expense" ? ()=>{
-                        navigate("/reccExp")}:undefined 
+                        navigate("/getrecc")}:undefined 
 
                     
                     
@@ -373,7 +373,7 @@ const handleBudget =()=>{
                 </div>
                 <div>
                   <p className="font-semibold text-slate-800" onClick={()=>{
-                    navigate("/reccExp")
+                    navigate("/getrecc")
                   }}>
                     Recurring Expense
                   </p>
