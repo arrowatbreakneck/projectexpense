@@ -12,6 +12,10 @@ import {
   FaPlus,
   FaSyncAlt,
   FaClock,
+  FaEdit,
+  FaTrash,
+  FaTimes,
+  FaSave,
 } from "react-icons/fa";
 
 interface RecurringExpense {
@@ -25,6 +29,15 @@ interface RecurringExpense {
   active?: boolean;
 }
 
+interface EditForm {
+  amount: string;
+  numberofPayments: string;
+  dateofEmi: string;
+  EmiIntrivals: string;
+}
+
+const API = "http://localhost:8000/api/recc";
+
 const DisplayReccuringExpense = () => {
   const navigate = useNavigate();
 
@@ -34,53 +47,65 @@ const DisplayReccuringExpense = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const fetchRecurringExpenses = async () => {
-      try {
-        setLoading(true);
-        setError("");
+  const [editingExpense, setEditingExpense] =
+    useState<RecurringExpense | null>(null);
 
-        const token = localStorage.getItem("token");
+  const [editForm, setEditForm] = useState<EditForm>({
+    amount: "",
+    numberofPayments: "",
+    dateofEmi: "",
+    EmiIntrivals: "monthly",
+  });
 
-        const response = await fetch(
-          "http://localhost:8000/api/recc/getReccings",
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] =
+    useState<RecurringExpense | null>(null);
+  const [actionError, setActionError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const getToken = () => localStorage.getItem("token");
+
+  const fetchRecurringExpenses = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(`${API}/getReccings`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${getToken()}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to fetch recurring expenses."
         );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            data.message || "Unable to fetch recurring expenses."
-          );
-        }
-
-        // Supports either an array or an object containing the array.
-        const expenses = Array.isArray(data)
-          ? data
-          : data.recurringExpenses ||
-            data.reccuringExpenses ||
-            data.recurringExpense ||
-            [];
-
-        setRecurringExpenses(expenses);
-      } catch (err) {
-        console.error("Error fetching recurring expenses:", err);
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Something went wrong while fetching expenses."
-        );
-      } finally {
-        setLoading(false);
       }
-    };
 
+      const expenses = Array.isArray(data)
+        ? data
+        : data.recurringExpenses ||
+          data.reccuringExpenses ||
+          data.recurringExpense ||
+          [];
+
+      setRecurringExpenses(expenses);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while fetching expenses."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchRecurringExpenses();
   }, []);
 
@@ -98,17 +123,15 @@ const DisplayReccuringExpense = () => {
     });
   };
 
-  const formatAmount = (amount: number) => {
-    return new Intl.NumberFormat("en-IN", {
+  const formatAmount = (amount: number) =>
+    new Intl.NumberFormat("en-IN", {
       style: "currency",
       currency: "INR",
       maximumFractionDigits: 2,
     }).format(amount);
-  };
 
   const formatInterval = (interval: string) => {
     if (!interval) return "Not specified";
-
     return interval.charAt(0).toUpperCase() + interval.slice(1);
   };
 
@@ -132,12 +155,127 @@ const DisplayReccuringExpense = () => {
     return "Active";
   };
 
+  // Open edit modal with existing EMI details
+  const handleEdit = (expense: RecurringExpense) => {
+    setEditingExpense(expense);
+    setActionError("");
+    setEditForm({
+      amount: String(expense.amount),
+      numberofPayments: String(expense.numberofPayments),
+      dateofEmi: expense.dateofEmi
+        ? new Date(expense.dateofEmi).toISOString().split("T")[0]
+        : "",
+      EmiIntrivals: expense.EmiIntrivals || "monthly",
+    });
+  };
+
+  // Update recurring EMI
+  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!editingExpense) return;
+
+    const amount = Number(editForm.amount);
+    const payments = Number(editForm.numberofPayments);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setActionError("Please enter a valid EMI amount.");
+      return;
+    }
+
+    if (!Number.isInteger(payments) || payments <= 0) {
+      setActionError("Please enter a valid number of payments.");
+      return;
+    }
+
+    if (!editForm.dateofEmi) {
+      setActionError("Please select the first EMI date.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setActionError("");
+
+      const response = await fetch(`${API}/editReccings`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({
+          _id: editingExpense._id,
+          amount,
+          numberofPayments: payments,
+          dateofEmi: editForm.dateofEmi,
+          EmiIntrivals: editForm.EmiIntrivals,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to update EMI.");
+      }
+
+      setEditingExpense(null);
+      setSuccessMessage("Recurring EMI updated successfully!");
+      await fetchRecurringExpenses();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to update EMI."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Delete recurring EMI
+  const handleDelete = async () => {
+    if (!confirmDelete) return;
+
+    const id = confirmDelete._id;
+
+    try {
+      setDeletingId(id);
+      setActionError("");
+
+      const response = await fetch(`${API}/deleteReccing`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ _id: id }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to delete EMI.");
+      }
+
+      setRecurringExpenses((prev) =>
+        prev.filter((expense) => expense._id !== id)
+      );
+
+      setConfirmDelete(null);
+      setSuccessMessage("Recurring EMI deleted successfully!");
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to delete EMI."
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-violet-100 text-slate-800">
+
       {/* Navbar */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Brand */}
           <a href="/profilePage" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
               <svg
@@ -160,11 +298,10 @@ const DisplayReccuringExpense = () => {
             </span>
           </a>
 
-          {/* Home Button */}
           <button
             type="button"
             onClick={() => navigate("/profilePage")}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-indigo-400/50 hover:bg-indigo-500/20"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500/20 sm:px-4"
           >
             <FaHome />
             <span>Home</span>
@@ -173,30 +310,27 @@ const DisplayReccuringExpense = () => {
       </header>
 
       <main className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
-        {/* Page Heading */}
-        <section className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700">
-              <FaRedo />
-              EMI Management
-            </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl lg:text-4xl">
-              Recurring Expenses
-            </h1>
-
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
-              Keep track of your recurring EMIs, payment schedules, and
-              upcoming dues in one place.
-            </p>
+        {/* Heading */}
+        <section className="mb-7">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-100 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700">
+            <FaRedo />
+            EMI Management
           </div>
+
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">
+            Recurring Expenses
+          </h1>
+
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+            Keep track of your recurring EMIs, payment schedules, and upcoming dues in one place.
+          </p>
         </section>
 
-        {/* Create New Recurring Expense */}
+        {/* Create New */}
         <section className="mb-9">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200/60 sm:flex sm:items-center sm:justify-between sm:p-8">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200/60 sm:flex sm:items-center sm:justify-between sm:p-8">
             <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-white/10" />
-            <div className="pointer-events-none absolute -bottom-20 right-40 h-40 w-40 rounded-full bg-violet-300/20" />
 
             <div className="relative z-10 mb-5 sm:mb-0">
               <p className="text-xs font-bold uppercase tracking-widest text-indigo-200">
@@ -206,15 +340,14 @@ const DisplayReccuringExpense = () => {
                 Manage your EMI schedules
               </h2>
               <p className="mt-2 max-w-lg text-sm leading-6 text-indigo-100">
-                Add a new recurring payment and keep your financial
-                commitments organized.
+                Add a new recurring payment and keep your financial commitments organized.
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => navigate("/reccExp")}
-              className="relative z-10 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-indigo-700 shadow-lg transition duration-200 hover:-translate-y-1 hover:bg-indigo-50 hover:shadow-xl sm:w-auto"
+              className="relative z-10 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-indigo-700 shadow-lg transition hover:-translate-y-1 hover:bg-indigo-50 sm:w-auto"
             >
               <FaPlus />
               Create New Recurring Expense
@@ -222,51 +355,55 @@ const DisplayReccuringExpense = () => {
           </div>
         </section>
 
+        {/* Success Message */}
+        {successMessage && (
+          <div className="mb-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+            <span>{successMessage}</span>
+            <button onClick={() => setSuccessMessage("")}>
+              <FaTimes />
+            </button>
+          </div>
+        )}
+
+        {/* Action Error */}
+        {actionError && !editingExpense && !confirmDelete && (
+          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+            {actionError}
+          </div>
+        )}
+
         {/* Summary */}
         {!loading && !error && recurringExpenses.length > 0 && (
           <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-indigo-100 bg-white/90 p-5 shadow-md shadow-indigo-100/50">
+
+            <div className="rounded-2xl border border-indigo-100 bg-white/90 p-5 shadow-md">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-500">
-                  Total Schedules
-                </p>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
-                  <FaRedo />
-                </div>
+                <p className="text-sm font-semibold text-slate-500">Total Schedules</p>
+                <FaRedo className="text-xl text-indigo-600" />
               </div>
-              <p className="mt-3 text-3xl font-extrabold text-slate-800">
+              <p className="mt-3 text-3xl font-extrabold">
                 {recurringExpenses.length}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-emerald-100 bg-white/90 p-5 shadow-md shadow-emerald-100/50">
+            <div className="rounded-2xl border border-emerald-100 bg-white/90 p-5 shadow-md">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-500">
-                  Active Schedules
-                </p>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
-                  <FaSyncAlt />
-                </div>
+                <p className="text-sm font-semibold text-slate-500">Active Schedules</p>
+                <FaSyncAlt className="text-xl text-emerald-600" />
               </div>
-              <p className="mt-3 text-3xl font-extrabold text-slate-800">
-                {
-                  recurringExpenses.filter(
-                    (expense) => getStatus(expense) === "Active"
-                  ).length
-                }
+              <p className="mt-3 text-3xl font-extrabold">
+                {recurringExpenses.filter(
+                  (expense) => getStatus(expense) === "Active"
+                ).length}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-violet-100 bg-white/90 p-5 shadow-md shadow-violet-100/50">
+            <div className="rounded-2xl border border-violet-100 bg-white/90 p-5 shadow-md">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-slate-500">
-                  Remaining Payments
-                </p>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-600">
-                  <FaHourglassHalf />
-                </div>
+                <p className="text-sm font-semibold text-slate-500">Remaining Payments</p>
+                <FaHourglassHalf className="text-xl text-violet-600" />
               </div>
-              <p className="mt-3 text-3xl font-extrabold text-slate-800">
+              <p className="mt-3 text-3xl font-extrabold">
                 {recurringExpenses.reduce(
                   (total, expense) =>
                     total + Math.max(0, expense.remainingPayments || 0),
@@ -279,7 +416,7 @@ const DisplayReccuringExpense = () => {
 
         {/* Loading */}
         {loading && (
-          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border border-white bg-white/80 shadow-lg">
+          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl bg-white/80 shadow-lg">
             <div className="h-12 w-12 animate-spin rounded-full border-4 border-indigo-100 border-t-indigo-600" />
             <p className="mt-4 font-semibold text-slate-600">
               Loading your recurring expenses...
@@ -290,38 +427,30 @@ const DisplayReccuringExpense = () => {
         {/* Error */}
         {!loading && error && (
           <div className="rounded-3xl border border-red-200 bg-white p-8 text-center shadow-lg">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-2xl text-red-500">
-              !
-            </div>
-            <h3 className="mt-4 text-lg font-bold text-slate-800">
-              Unable to load recurring expenses
-            </h3>
+            <h3 className="text-lg font-bold">Unable to load recurring expenses</h3>
             <p className="mt-2 text-sm text-red-500">{error}</p>
             <button
-              onClick={() => window.location.reload()}
-              className="mt-5 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700"
+              onClick={fetchRecurringExpenses}
+              className="mt-5 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
             >
               Try Again
             </button>
           </div>
         )}
 
-        {/* Empty State */}
+        {/* Empty */}
         {!loading && !error && recurringExpenses.length === 0 && (
-          <div className="rounded-3xl border border-indigo-100 bg-white/80 px-5 py-14 text-center shadow-lg sm:px-10">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-100 to-violet-100 text-3xl text-indigo-600">
-              <FaRedo />
-            </div>
-            <h3 className="mt-6 text-xl font-extrabold text-slate-800">
+          <div className="rounded-3xl border border-indigo-100 bg-white/80 px-5 py-14 text-center shadow-lg">
+            <FaRedo className="mx-auto text-4xl text-indigo-600" />
+            <h3 className="mt-6 text-xl font-extrabold">
               No recurring expenses yet!
             </h3>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-              Your EMI schedules will appear here once you create your first
-              recurring expense.
+            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              Your EMI schedules will appear here once you create your first recurring expense.
             </p>
             <button
               onClick={() => navigate("/reccExp")}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 font-semibold text-white shadow-md transition hover:-translate-y-1 hover:shadow-lg"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 font-semibold text-white"
             >
               <FaPlus />
               Create Your First EMI
@@ -329,12 +458,12 @@ const DisplayReccuringExpense = () => {
           </div>
         )}
 
-        {/* Recurring Expense Cards */}
+        {/* EMI Cards */}
         {!loading && !error && recurringExpenses.length > 0 && (
           <section>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-extrabold text-slate-800 sm:text-2xl">
+                <h2 className="text-xl font-extrabold sm:text-2xl">
                   Your EMI Schedules
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
@@ -343,8 +472,7 @@ const DisplayReccuringExpense = () => {
               </div>
 
               <span className="rounded-full bg-indigo-100 px-4 py-2 text-xs font-bold text-indigo-700">
-                {recurringExpenses.length}{" "}
-                {recurringExpenses.length === 1 ? "Schedule" : "Schedules"}
+                {recurringExpenses.length} Schedules
               </span>
             </div>
 
@@ -358,16 +486,14 @@ const DisplayReccuringExpense = () => {
                     key={expense._id}
                     className="group overflow-hidden rounded-3xl border border-white bg-white shadow-lg shadow-indigo-100/70 transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                   >
-                    {/* Card Header */}
-                    <div className="relative overflow-hidden bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-white">
-                      <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
-
-                      <div className="relative z-10 flex items-start justify-between gap-3">
-                        <div>
+                    {/* Header */}
+                    <div className="relative bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-white">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
                           <p className="text-xs font-semibold uppercase tracking-widest text-indigo-200">
                             EMI Amount
                           </p>
-                          <h3 className="mt-2 text-2xl font-extrabold sm:text-3xl">
+                          <h3 className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
                             {formatAmount(expense.amount)}
                           </h3>
                           <p className="mt-1 text-xs text-indigo-100">
@@ -375,56 +501,45 @@ const DisplayReccuringExpense = () => {
                           </p>
                         </div>
 
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/15 text-xl shadow-inner">
-                          <FaCreditCard />
-                        </div>
+                        <FaCreditCard className="mt-2 shrink-0 text-2xl" />
                       </div>
 
-                      <div className="relative z-10 mt-5 flex items-center justify-between">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
-                            status === "Active"
-                              ? "bg-emerald-400/20 text-emerald-100"
-                              : "bg-white/20 text-white"
-                          }`}
-                        >
-                          {status === "Active" ? (
-                            <FaSyncAlt />
-                          ) : (
-                            <FaCheckCircle />
-                          )}
+                      <div className="mt-5 flex items-center justify-between">
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
+                          status === "Active"
+                            ? "bg-emerald-400/20 text-emerald-100"
+                            : "bg-white/20 text-white"
+                        }`}>
+                          {status === "Active" ? <FaSyncAlt /> : <FaCheckCircle />}
                           {status}
                         </span>
-
-                        <span className="text-xs font-medium text-indigo-100">
-                          EMI Schedule
-                        </span>
+                        <span className="text-xs text-indigo-100">EMI Schedule</span>
                       </div>
                     </div>
 
-                    {/* Card Details */}
+                    {/* Details */}
                     <div className="p-5 sm:p-6">
                       <div className="grid grid-cols-2 gap-3">
                         <div className="rounded-2xl bg-indigo-50 p-3.5">
                           <div className="mb-2 flex items-center gap-2 text-indigo-500">
-                            <FaCreditCard className="text-sm" />
-                            <span className="text-[11px] font-bold uppercase tracking-wide">
+                            <FaCreditCard />
+                            <span className="text-[10px] font-bold uppercase sm:text-[11px]">
                               Total Payments
                             </span>
                           </div>
-                          <p className="text-xl font-extrabold text-slate-800">
+                          <p className="text-xl font-extrabold">
                             {expense.numberofPayments}
                           </p>
                         </div>
 
                         <div className="rounded-2xl bg-violet-50 p-3.5">
                           <div className="mb-2 flex items-center gap-2 text-violet-500">
-                            <FaHourglassHalf className="text-sm" />
-                            <span className="text-[11px] font-bold uppercase tracking-wide">
+                            <FaHourglassHalf />
+                            <span className="text-[10px] font-bold uppercase sm:text-[11px]">
                               Remaining
                             </span>
                           </div>
-                          <p className="text-xl font-extrabold text-slate-800">
+                          <p className="text-xl font-extrabold">
                             {expense.remainingPayments}
                           </p>
                         </div>
@@ -432,7 +547,7 @@ const DisplayReccuringExpense = () => {
 
                       {/* Progress */}
                       <div className="mt-5">
-                        <div className="mb-2 flex items-center justify-between">
+                        <div className="mb-2 flex justify-between">
                           <span className="text-xs font-bold text-slate-600">
                             Payment Progress
                           </span>
@@ -447,60 +562,77 @@ const DisplayReccuringExpense = () => {
                             style={{ width: `${progress}%` }}
                           />
                         </div>
+
                         <p className="mt-2 text-right text-[11px] text-slate-400">
-                          {expense.numberofPayments -
-                            expense.remainingPayments}{" "}
-                          of {expense.numberofPayments} payments completed
+                          {expense.numberofPayments - expense.remainingPayments} of {expense.numberofPayments} payments completed
                         </p>
                       </div>
 
                       {/* Dates */}
                       <div className="mt-5 space-y-3 border-t border-slate-100 pt-5">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                              <FaCalendarAlt />
+                        {[
+                          {
+                            label: "First EMI Date",
+                            value: formatDate(expense.dateofEmi),
+                            icon: <FaCalendarAlt />,
+                            color: "bg-sky-50 text-sky-600",
+                          },
+                          {
+                            label: "Next Due Date",
+                            value: formatDate(expense.nextDueDate),
+                            icon: <FaClock />,
+                            color: "bg-amber-50 text-amber-600",
+                          },
+                          {
+                            label: "EMI Interval",
+                            value: formatInterval(expense.EmiIntrivals),
+                            icon: <FaRedo />,
+                            color: "bg-emerald-50 text-emerald-600",
+                          },
+                        ].map((item) => (
+                          <div key={item.label} className="flex items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.color}`}>
+                                {item.icon}
+                              </div>
+                              <span className="text-xs font-medium text-slate-500">
+                                {item.label}
+                              </span>
                             </div>
-                            <span className="text-xs font-medium text-slate-500">
-                              First EMI Date
+                            <span className="text-right text-xs font-bold text-slate-700">
+                              {item.value}
                             </span>
                           </div>
-                          <span className="text-right text-xs font-bold text-slate-700">
-                            {formatDate(expense.dateofEmi)}
-                          </span>
-                        </div>
+                        ))}
+                      </div>
 
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                              <FaClock />
-                            </div>
-                            <span className="text-xs font-medium text-slate-500">
-                              Next Due Date
-                            </span>
-                          </div>
-                          <span className="text-right text-xs font-bold text-slate-700">
-                            {formatDate(expense.nextDueDate)}
-                          </span>
-                        </div>
+                      {/* Edit and Delete */}
+                      <div className="mt-6 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5">
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(expense)}
+                          className="flex items-center justify-center gap-2 rounded-xl bg-indigo-50 px-3 py-3 text-sm font-bold text-indigo-700 transition hover:bg-indigo-100"
+                        >
+                          <FaEdit />
+                          Edit
+                        </button>
 
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex min-w-0 items-center gap-2.5">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                              <FaRedo />
-                            </div>
-                            <span className="text-xs font-medium text-slate-500">
-                              EMI Interval
-                            </span>
-                          </div>
-                          <span className="text-right text-xs font-bold capitalize text-slate-700">
-                            {formatInterval(expense.EmiIntrivals)}
-                          </span>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActionError("");
+                            setConfirmDelete(expense);
+                          }}
+                          disabled={deletingId === expense._id}
+                          className="flex items-center justify-center gap-2 rounded-xl bg-red-50 px-3 py-3 text-sm font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+                        >
+                          <FaTrash />
+                          Delete
+                        </button>
                       </div>
                     </div>
 
-                    {/* Card Footer */}
+                    {/* Footer */}
                     <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-5 py-3.5">
                       <span className="text-xs font-semibold text-slate-400">
                         FINANSIO EMI TRACKER
@@ -518,6 +650,194 @@ const DisplayReccuringExpense = () => {
           Made for a clearer view of your finances.
         </footer>
       </main>
+
+      {/* EDIT MODAL */}
+      {editingExpense && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6">
+          <div className="my-auto w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl sm:p-8">
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700">
+                  <FaEdit /> EDIT EMI
+                </div>
+                <h2 className="text-xl font-extrabold text-slate-800 sm:text-2xl">
+                  Update Recurring EMI
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Modify your payment schedule details.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingExpense(null);
+                  setActionError("");
+                }}
+                className="rounded-xl bg-slate-100 p-3 text-slate-500 hover:bg-slate-200"
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdate} className="space-y-4">
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  EMI Amount (₹)
+                </label>
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required
+                  value={editForm.amount}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, amount: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  Number of Payments
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  value={editForm.numberofPayments}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      numberofPayments: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  First EMI Date
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={editForm.dateofEmi}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, dateofEmi: e.target.value })
+                  }
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  EMI Interval
+                </label>
+                <select
+                  required
+                  value={editForm.EmiIntrivals}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      EmiIntrivals: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                >
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+
+              {actionError && (
+                <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
+                  {actionError}
+                </p>
+              )}
+
+              <div className="flex flex-col-reverse gap-3 pt-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingExpense(null);
+                    setActionError("");
+                  }}
+                  className="w-full rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <FaSave />
+                  {saving ? "Updating..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION MODAL */}
+      {confirmDelete && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100 text-2xl text-red-600">
+              <FaTrash />
+            </div>
+
+            <h2 className="mt-5 text-center text-xl font-extrabold text-slate-800">
+              Delete Recurring EMI?
+            </h2>
+
+            <p className="mt-3 text-center text-sm leading-6 text-slate-500">
+              Are you sure you want to delete this recurring EMI of{" "}
+              <strong className="text-slate-800">
+                {formatAmount(confirmDelete.amount)}
+              </strong>
+              ? This action cannot be undone.
+            </p>
+
+            {actionError && (
+              <p className="mt-4 rounded-xl bg-red-50 p-3 text-center text-sm text-red-600">
+                {actionError}
+              </p>
+            )}
+
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmDelete(null);
+                  setActionError("");
+                }}
+                disabled={deletingId !== null}
+                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={deletingId !== null}
+                className="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-red-700 disabled:opacity-50"
+              >
+                {deletingId ? "Deleting..." : "Yes, Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
