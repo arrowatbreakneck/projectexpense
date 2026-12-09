@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  FaHome,
+  
   FaRedo,
   FaCalendarAlt,
   FaMoneyBillWave,
@@ -298,14 +298,26 @@ const DisplayReccuringExpense = () => {
             </span>
           </a>
 
-          <button
-            type="button"
-            onClick={() => navigate("/profilePage")}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500/20 sm:px-4"
-          >
-            <FaHome />
-            <span>Home</span>
-          </button>
+            <a
+              href="/profilePage"
+              aria-label="Go to home page"
+              className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-4"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-5 w-5 transition-transform group-hover:-translate-y-0.5"
+              >
+                <path
+                  d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span className="hidden sm:inline">Home</span>
+            </a>
         </div>
       </header>
 

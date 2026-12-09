@@ -14,6 +14,13 @@ interface Expense {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({
+    amount: "",
+    category: "",
+    date: "",
+  });
+  const [actionLoading, setActionLoading] = useState(false);
 
   // Fetch user expenses
   const fetchExpenses = async () => {
@@ -51,7 +58,91 @@ interface Expense {
     fetchExpenses();
   }, []);
 
-  // Format date
+  
+  const handleEdit = (expense: Expense) => {
+    const parsedDate = expense.date ? new Date(expense.date) : null;
+    const dateValue = parsedDate && !isNaN(parsedDate.getTime())
+      ? `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, "0")}-${String(parsedDate.getDate()).padStart(2, "0")}`
+      : "";
+
+    setEditingId(expense._id);
+    setEditForm({
+      amount: String(expense.amount),
+      category: expense.category || "",
+      date: dateValue,
+    });
+  };
+
+  // Save the edited expense
+  const handleUpdateExpense = async (id: string) => {
+    if (!editForm.amount.trim() || !editForm.category.trim() || !editForm.date || Number(editForm.amount) <= 0) {
+      alert("Please enter a valid amount, category, and date.");
+      return;
+    }
+
+    try {
+      setActionLoading(true);
+      const response = await fetch("http://localhost:8000/api/exp/updateexpense", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({
+          _id: id,
+          amount: Number(editForm.amount),
+          category: editForm.category.trim(),
+          date: editForm.date,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to update expense.");
+      }
+
+      setEditingId(null);
+      await fetchExpenses();
+      alert("Expense updated successfully!");
+    } catch (error) {
+      console.error("Error updating expense:", error);
+      alert(error instanceof Error ? error.message : "Unable to update expense.");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Delete the selected expense
+  const handleDeleteExpense = async (id: string) => {
+    if (!window.confirm("Are you sure you want to delete this expense?")) return;
+
+    try {
+      setActionLoading(true);
+      const response = await fetch("http://localhost:8000/api/exp/deleteexpense", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({ _id: id }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Unable to delete expense.");
+      }
+
+      await fetchExpenses();
+      alert("Expense deleted successfully!");
+    } catch (error) {
+      console.error("Error deleting expense:", error);
+      alert(error instanceof Error ? error.message : "Unable to delete expense.");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  
   const formatDate = (date:string|Date) => {
     if (!date) return "Date unavailable";
 
@@ -66,7 +157,7 @@ interface Expense {
     });
   };
 
-  // Format amount
+  
   const formatAmount = (amount:number) => {
     return Number(amount || 0).toLocaleString("en-IN", {
       minimumFractionDigits: 2,
@@ -74,7 +165,7 @@ interface Expense {
     });
   };
 
-  // Category icons
+  
  const getCategoryIcon = (category: string) => {
   const icons = {
     grocery: "🛒",
@@ -96,11 +187,11 @@ interface Expense {
   return (
     <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
 
-      {/* Navbar */}
+      
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
-          {/* Brand */}
+          
           <a href="/" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
               <svg
@@ -123,10 +214,10 @@ interface Expense {
             </span>
           </a>
 
-          {/* Navigation Buttons */}
+          
           <div className="flex items-center gap-2">
 
-            {/* Back */}
+          
             <button
               type="button"
               onClick={() => window.history.back()}
@@ -149,7 +240,7 @@ interface Expense {
               <span className="hidden sm:inline">Back</span>
             </button>
 
-            {/* Home */}
+            
             <a
               href="/profilePage"
               aria-label="Go to home page"
@@ -370,113 +461,149 @@ interface Expense {
           {/* Expense Cards */}
           {!loading && !error && expenses.length > 0 && (
             <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
               {expenses.map((expense) => (
-
                 <article
                   key={expense._id}
-                  className="group relative overflow-hidden rounded-2xl border border-white bg-white p-5 shadow-[0_10px_35px_-18px_rgba(49,46,129,0.25)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_20px_45px_-18px_rgba(79,70,229,0.28)] sm:p-6"
+                  className="group relative overflow-hidden rounded-2xl border border-white bg-white p-5 shadow-[0_10px_35px_-18px_rgba(49,46,129,0.25)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-18px_rgba(79,70,229,0.28)] sm:p-6"
                 >
-
                   {/* Decorative circle */}
                   <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gradient-to-br from-indigo-100 to-violet-100 opacity-70 transition-transform duration-300 group-hover:scale-125" />
 
                   {/* Card Header */}
                   <div className="relative flex items-center justify-between gap-3">
-
                     <div className="flex min-w-0 items-center gap-3">
-
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-100 text-2xl shadow-sm">
                         {getCategoryIcon(expense.category)}
                       </div>
-
                       <div className="min-w-0">
                         <h3 className="truncate text-base font-extrabold text-slate-800">
                           {expense.category || "Uncategorized"}
                         </h3>
-                        <p className="mt-1 text-xs font-medium text-slate-400">
-                          Expense record
-                        </p>
+                        <p className="mt-1 text-xs font-medium text-slate-400">Expense record</p>
                       </div>
-
                     </div>
-
                     <span className="relative shrink-0 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-600">
                       Expense
                     </span>
-
                   </div>
 
-                  {/* Amount */}
-                  <div className="relative mt-7 border-b border-dashed border-slate-200 pb-5">
-
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Amount spent
-                    </p>
-
-                    <h2 className="mt-2 break-words text-3xl font-black tracking-tight text-indigo-700">
-                      ₹{formatAmount(expense.amount)}
-                    </h2>
-
-                  </div>
-
-                  {/* Date */}
-                  <div className="relative mt-5 flex items-center justify-between gap-2">
-
-                    <div className="flex items-center gap-2 text-slate-500">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          className="h-5 w-5"
-                        >
-                          <rect x="3" y="5" width="18" height="16" rx="2" />
-                          <path d="M16 3v4M8 3v4M3 10h18" strokeLinecap="round" />
-                        </svg>
-                      </div>
-
+                  {editingId === expense._id ? (
+                    <div className="relative mt-6 space-y-4">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Transaction date
-                        </p>
-                        <p className="mt-1 text-sm font-bold text-slate-700">
-                          {formatDate(expense.date)}
-                        </p>
+                        <label className="mb-1 block text-xs font-bold text-slate-500">Amount (₹)</label>
+                        <input
+                          type="number"
+                          min="0.01"
+                          step="0.01"
+                          value={editForm.amount}
+                          onChange={(e) => setEditForm({ ...editForm, amount: e.target.value })}
+                          className="w-full rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-slate-500">Category</label>
+                        <input
+                          type="text"
+                          value={editForm.category}
+                          onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                          className="w-full rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-slate-500">Transaction Date</label>
+                        <input
+                          type="date"
+                          value={editForm.date}
+                          onChange={(e) => setEditForm({ ...editForm, date: e.target.value })}
+                          className="w-full rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2 pt-2 sm:flex-row">
+                        <button
+                          type="button"
+                          disabled={actionLoading}
+                          onClick={() => handleUpdateExpense(expense._id)}
+                          className="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {actionLoading ? "Saving..." : "Save Changes"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={actionLoading}
+                          onClick={() => setEditingId(null)}
+                          className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                        >
+                          Cancel
+                        </button>
                       </div>
                     </div>
+                  ) : (
+                    <>
+                      {/* Amount */}
+                      <div className="relative mt-7 border-b border-dashed border-slate-200 pb-5">
+                        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Amount spent</p>
+                        <h2 className="mt-2 break-words text-3xl font-black tracking-tight text-indigo-700">
+                          ₹{formatAmount(expense.amount)}
+                        </h2>
+                      </div>
 
-                    <div className="text-indigo-400 transition-transform group-hover:translate-x-1">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        className="h-5 w-5"
-                      >
-                        <path
-                          d="M5 12h14m-7-7 7 7-7 7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
+                      {/* Date */}
+                      <div className="relative mt-5 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+                              <rect x="3" y="5" width="18" height="16" rx="2" />
+                              <path d="M16 3v4M8 3v4M3 10h18" strokeLinecap="round" />
+                            </svg>
+                          </div>
+                          <div>
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Transaction date</p>
+                            <p className="mt-1 text-sm font-bold text-slate-700">{formatDate(expense.date)}</p>
+                          </div>
+                        </div>
+                        <div className="text-indigo-400 transition-transform group-hover:translate-x-1">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+                            <path d="M5 12h14m-7-7 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </div>
+                      </div>
 
-                  </div>
+                      {/* Card Bottom */}
+                      <div className="relative mt-5 flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-50 to-violet-50 px-3 py-3">
+                        <span className="text-sm">✨</span>
+                        <p className="text-xs font-semibold text-indigo-700">Every rupee counts towards your future.</p>
+                      </div>
 
-                  {/* Card Bottom */}
-                  <div className="relative mt-5 flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-50 to-violet-50 px-3 py-3">
-                    <span className="text-sm">✨</span>
-                    <p className="text-xs font-semibold text-indigo-700">
-                      Every rupee counts towards your future.
-                    </p>
-                  </div>
-
+                      {/* Edit and Delete Buttons */}
+                      <div className="relative mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <button
+                          type="button"
+                          disabled={actionLoading || editingId !== null}
+                          onClick={() => handleEdit(expense)}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-bold text-indigo-700 transition duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                            <path d="M12 20h9" strokeLinecap="round" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={actionLoading || editingId !== null}
+                          onClick={() => handleDeleteExpense(expense._id)}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600 transition duration-200 hover:-translate-y-0.5 hover:border-red-400 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                            <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v7m6-7v7" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          Delete
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </article>
-
               ))}
-
             </section>
           )}
 
