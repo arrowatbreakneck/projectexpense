@@ -102,7 +102,7 @@ const DisplayGoals = () => {
         setActionError("");
 
         const response = await fetch(
-          "http://localhost:8000/api/finplan/updategoals",
+          "http://localhost:8000/api/finplan/updateGoal",
           {
             method: "PUT",
             headers: {
@@ -175,7 +175,7 @@ const DisplayGoals = () => {
       setActionError("");
 
       const response = await fetch(
-        "http://localhost:8000/api/finplan/deletegoals",
+        "http://localhost:8000/api/finplan/deleteGoal",
         {
           method: "DELETE",
           headers: {

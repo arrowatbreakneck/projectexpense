@@ -342,7 +342,7 @@ interface Expense {
                   </div>
 
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-2xl">
-                    💰
+                    ✨₹
                   </div>
                 </div>
               </div>

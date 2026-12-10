@@ -33,8 +33,9 @@ const CreateExpense = () => {
             },
             body: JSON.stringify(values),
           }
+         
         );
-
+ formik.resetForm()
         const messagefromserver = await sendingValues.json();
         console.log("data:", messagefromserver);
       } catch (error) {

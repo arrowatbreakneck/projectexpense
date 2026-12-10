@@ -247,7 +247,7 @@ const handleBudget =()=>{
                     newPic ||
                     "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
                   }
-                  alt="Profile"
+                  alt={user?.fullname}
                   className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg ring-2 ring-indigo-200 sm:h-36 sm:w-36"
                 />
 

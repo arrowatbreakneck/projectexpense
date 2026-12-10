@@ -5,8 +5,20 @@ import { FaChartPie, FaArrowRight, FaUserPlus, FaSignInAlt } from "react-icons/f
 
 const Home = () => {
   const [formType, setFormType] = useState<"signup" | "login" | null>(null);
+  const [notification, setNotification] = useState<{
+    message: string;
+    type: "success" | "error";
+  } | null>(null);
 
   const navigate = useNavigate();
+
+  const showNotification = (
+    message: string,
+    type: "success" | "error"
+  ) => {
+    setNotification({ message, type });
+    window.setTimeout(() => setNotification(null), 3500);
+  };
 
   const signupFormik = useFormik({
     initialValues: {
@@ -16,8 +28,58 @@ const Home = () => {
     },
     onSubmit: async (values) => {
       try {
+        // Check whether the email is already registered before signing up.
+        const emailCheckResponse = await fetch(
+          "http://localhost:8000/api/auth/checkemail",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ email: values.email.trim() }),
+          }
+        );
+
+        const emailCheckText = await emailCheckResponse.text();
+        let emailCheckData: any = emailCheckText;
+
+        try {
+          emailCheckData = JSON.parse(emailCheckText);
+        } catch {
+          // The API may return plain text instead of JSON.
+        }
+
+        const emailStatus =
+          typeof emailCheckData === "string"
+            ? emailCheckData
+            : emailCheckData?.message ??
+              emailCheckData?.status ??
+              emailCheckData?.response ??
+              "";
+
+        if (!emailCheckResponse.ok) {
+          showNotification("Unable to verify email. Please try again.", "error");
+          return;
+        }
+
+        if (String(emailStatus).trim().toLowerCase() === "exist") {
+          showNotification(
+            "Email already exists. Please use another email.",
+            "error"
+          );
+          return;
+        }
+
+        if (
+          String(emailStatus).trim().toLowerCase() !== "no its new email"
+        ) {
+          showNotification("Unable to verify email. Please try again.", "error");
+          return;
+        }
+
+        // Register only after the email check confirms it is new.
         const signinActivate = await fetch(
-          "http://localhost:8000/api/auth/signup",
+          "http://localhost:8000/api/auth/Signup",
           {
             method: "POST",
             headers: {
@@ -30,9 +92,22 @@ const Home = () => {
         const serverResponse = await signinActivate.json();
         console.log("data:", serverResponse);
 
-        navigate("/profilePage");
+        if (!signinActivate.ok) {
+          showNotification(
+            serverResponse.message || "Signup failed. Please try again.",
+            "error"
+          );
+          return;
+        }
+
+        showNotification(
+          "User name and password added successfully",
+          "success"
+        );
+        setFormType("login");
       } catch (error) {
-        console.log("error");
+        console.error("Signup error:", error);
+        showNotification("Unable to sign up. Please try again.", "error");
       }
     },
   });
@@ -59,18 +134,52 @@ const Home = () => {
         const serverloginResponse = await loginActivate.json();
         console.log("data:", serverloginResponse);
 
-        if (serverloginResponse.token) {
+        if (loginActivate.ok && serverloginResponse.token) {
           localStorage.setItem("token", serverloginResponse.token);
-          navigate("/profilePage");
+          showNotification("Login successful!", "success");
+          window.setTimeout(() => navigate("/profilePage"), 900);
+        } else {
+          showNotification(
+            "Check the username and password and try again",
+            "error"
+          );
         }
       } catch (error) {
-        console.log("error");
+        console.error("Login error:", error);
+        showNotification(
+          "Check the username and password and try again",
+          "error"
+        );
       }
     },
   });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-violet-100 text-slate-800">
+      {notification && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className={`fixed left-1/2 top-20 z-[100] flex w-[calc(100%-2rem)] max-w-xs -translate-x-1/2 items-center gap-3 rounded-xl border px-4 py-3 shadow-2xl sm:top-24 sm:w-[calc(100%-3rem)] sm:max-w-md sm:px-5 sm:py-4 md:max-w-lg lg:top-28 ${
+            notification.type === "success"
+              ? "border-green-200 bg-green-50 text-green-700"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          <span className="text-xl" aria-hidden="true">
+            {notification.type === "success" ? "✓" : "⚠"}
+          </span>
+          <p className="text-sm font-semibold">{notification.message}</p>
+          <button
+            type="button"
+            onClick={() => setNotification(null)}
+            aria-label="Close notification"
+            className="ml-2 font-bold opacity-60 hover:opacity-100"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* NAVBAR */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
