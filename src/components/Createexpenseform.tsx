@@ -105,6 +105,18 @@ const CreateExpense = () => {
       setShowNewCategory(false);
     }
   };
+  const today = new Date();
+
+const formatDate = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const minDate = `${today.getFullYear()}-01-01`;
+const maxDate = formatDate(today);
 
   return (
     <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
@@ -361,20 +373,26 @@ const CreateExpense = () => {
 
                 
                 <div>
-                  <label htmlFor="date" className="mb-2 block text-sm font-bold text-slate-700">
-                    Date of expense
-                  </label>
-                  <div className="relative">
-                    <input
-                      id="date"
-                      type="date"
-                      name="date"
-                      value={formik.values.date}
-                      onChange={formik.handleChange}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
-                      required
-                    />
-                  </div>
+                 <label
+  htmlFor="date"
+  className="mb-2 block text-sm font-bold text-slate-700"
+>
+  Date of expense
+</label>
+
+<div className="relative">
+  <input
+    id="date"
+    type="date"
+    name="date"
+    value={formik.values.date}
+    onChange={formik.handleChange}
+    min={minDate}
+    max={maxDate}
+    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+    required
+  />
+</div>
                 </div>
 
                 

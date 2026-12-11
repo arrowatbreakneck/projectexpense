@@ -30,6 +30,24 @@ const reccuringExpense = () => {
       }
     },
   });
+  
+  
+const today = new Date();
+
+const minDate = new Date(today);
+minDate.setMonth(minDate.getMonth() - 2);
+
+const maxDate = new Date(today);
+maxDate.setMonth(maxDate.getMonth() + 2);
+
+
+const formatDate = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
 
   return (
     <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
@@ -377,22 +395,24 @@ const reccuringExpense = () => {
 
                 {/* Date */}
                 <div>
-                  <label
-                    htmlFor="dateofEmi"
-                    className="mb-2 block text-sm font-bold text-slate-700"
-                  >
-                    Date of first EMI
-                  </label>
+                 <label
+  htmlFor="dateofEmi"
+  className="mb-2 block text-sm font-bold text-slate-700"
+>
+  Date of first EMI
+</label>
 
-                  <input
-                    id="dateofEmi"
-                    type="date"
-                    name="dateofEmi"
-                    value={formik.values.dateofEmi}
-                    onChange={formik.handleChange}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
-                    required
-                  />
+<input
+  id="dateofEmi"
+  type="date"
+  name="dateofEmi"
+  value={formik.values.dateofEmi}
+  onChange={formik.handleChange}
+  min={formatDate(minDate)}
+  max={formatDate(maxDate)}
+  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-700 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+  required
+/>
 
                   <p className="mt-2 text-xs text-slate-400">
                     Select the date when the first payment is due.
