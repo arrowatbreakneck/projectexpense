@@ -1,4 +1,4 @@
-# 💜 Finansio — Your Money, Your Goals, Your Future!
+# Finansio — Your Money, Your Goals, Your Future!
 
 ### ✨ Dream Big. Plan Smart. Spend Wisely.
 
