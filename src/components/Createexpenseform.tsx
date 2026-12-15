@@ -1,8 +1,8 @@
 
 import { useFormik } from "formik";
 import { useState } from "react";
-import ProfilePage from "./profilepage";
-import DisplayExpense from "./displayExpense";
+// import ProfilePage from "./profilepage";
+// import DisplayExpense from "./displayExpense";
 
 const CreateExpense = () => {
   const [categories, setCategories] = useState([
@@ -44,51 +44,51 @@ const CreateExpense = () => {
     },
   });
 
-  const handleRecurringExpense = async () => {
-  if (
-    !formik.values.amount ||
-    !formik.values.date ||
-    !formik.values.category
-  ) {
-    alert("Please enter the amount, date, and category first.");
-    return;
-  }
+  // const handleRecurringExpense = async () => {
+  // if (
+  //   !formik.values.amount ||
+  //   !formik.values.date ||
+  //   !formik.values.category
+  // ) {
+  //   alert("Please enter the amount, date, and category first.");
+  //   return;
+  // }
 
-  const token = localStorage.getItem("token");
+  // const token = localStorage.getItem("token");
 
-  const recurringExpenseData = {
-    ...formik.values,
-    isRecurring: true,
-  };
+  // const recurringExpenseData = {
+  //   ...formik.values,
+  //   isRecurring: true,
+  // };
 
-  try {
-    const response = await fetch(
-      "http://localhost:8000/api/exp/addingExpense",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(recurringExpenseData),
-      }
-    );
+  // try {
+  //   const response = await fetch(
+  //     "http://localhost:8000/api/exp/addingExpense",
+  //     {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //       body: JSON.stringify(recurringExpenseData),
+  //     }
+  //   );
 
-    const data = await response.json();
+  //   const data = await response.json();
 
-    if (!response) {
-      throw new Error(
-        data.message || "Failed to save recurring expense"
-      );
-    }
+//     if (!response) {
+//       throw new Error(
+//         data.message || "Failed to save recurring expense"
+//       );
+//     }
 
-    alert("Recurring expense saved successfully!");
-    console.log("Recurring expense:", data);
-  } catch (error) {
-    console.log("Error saving recurring expense:", error);
-    alert( "Something went wrong.");
-  }
-};
+//     alert("Recurring expense saved successfully!");
+//     console.log("Recurring expense:", data);
+//   } catch (error) {
+//     console.log("Error saving recurring expense:", error);
+//     alert( "Something went wrong.");
+//   }
+// };
 
   const addCategory = () => {
     const newCat = formik.values.newCategory.trim();

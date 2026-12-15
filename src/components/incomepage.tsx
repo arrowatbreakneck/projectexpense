@@ -1,10 +1,10 @@
 import { useFormik } from "formik";
 import { useState } from "react";
 
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 
 const IncomeForm = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const [showNotification, setShowNotification] = useState(false);
   const [allreadyexistincome, setallreadyexistincome] = useState(false);
@@ -292,20 +292,7 @@ const IncomeForm = () => {
 
                   <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 shadow-sm">
 
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth="1.8"
-                      stroke="currentColor"
-                      className="h-7 w-7"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 6v12m-3-3.5c0 1.1 1.34 2 3 2s3-.9 3-2-1.34-2-3-2-3-.9-3-2 1.34-2 3-2 3 .9 3 2M6.5 9.5h.01M17.5 14.5h.01"
-                      />
-                    </svg>
+       <span className="text-2xl font-bold">₹</span>
 
                   </div>
 
@@ -413,25 +400,7 @@ const IncomeForm = () => {
 
                   <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 shadow-sm">
 
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth="1.8"
-                      stroke="currentColor"
-                      className="h-7 w-7"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M16.862 3.487a2.25 2.25 0 0 1 3.182 3.182L8.25 18.464 4 19.5l1.036-4.25L16.862 3.487z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M15 5l3 3"
-                      />
-                    </svg>
+                    <span className="text-2xl font-bold">₹</span>
 
                   </div>
 

@@ -96,18 +96,18 @@ const DisplayBudget = () => {
   // PERIOD ICON
   // ---------------------------------------
 
-  const getPeriodIcon = (period: string) => {
-    switch (period?.toLowerCase()) {
-      case "weekly":
-        return "📅";
-      case "monthly":
-        return "🗓️";
-      case "annually":
-        return "📊";
-      default:
-        return "💰";
-    }
-  };
+  // const getPeriodIcon = (period: string) => {
+  //   switch (period?.toLowerCase()) {
+  //     case "weekly":
+  //       return "📅";
+  //     case "monthly":
+  //       return "🗓️";
+  //     case "annually":
+  //       return "📊";
+  //     default:
+  //       return "💰";
+  //   }
+  // };
 
   // ---------------------------------------
   // TOTAL BUDGET
