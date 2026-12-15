@@ -1,10 +1,8 @@
-# 💜 Finansio — Your Money, Your Goals, Your Future!
+### 💜 Finansio — Your Money, Your Goals, Your Future!
 
-\<p align="center">   \<strong>✨ Dream Big. Plan Smart. Spend Wisely. ✨\</strong> \</p>
+#✨ Dream Big. Plan Smart. Spend Wisely. ✨
 
-\<p align="center">   \<a href="[https://finansioapp.netlify.app/](https://finansioapp.netlify.app/)">     \<img src="[https://img.shields.io/badge/🚀\_Live_Demo-Explore_Finansio-6366f1?style=for-the-badge](https://img.shields.io/badge/🚀_Live_Demo-Explore_Finansio-6366f1?style=for-the-badge)" alt="Live Demo"/>   \</a> \</p>
 
-\<p align="center">   🌐 \*\*Live Application:\*\* \<a href="[https://finansioapp.netlify.app/](https://finansioapp.netlify.app/)">finansioapp.netlify.app\</a> \</p>
 
 ---
 
