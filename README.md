@@ -47,9 +47,9 @@ Let's build something amazing together!
 
 ---
 
-\<p align="center">
+
 &#x20; \*\*💜 Finansio — Every Rupee Counts. Every Goal Matters.\*\*
 &#x20; \<br/>
 &#x20; ⭐ Explore the project | 🤝 Collaborate | 🚀 Keep Innovating
-\</p>
+
 
