@@ -30,7 +30,7 @@ const Home = () => {
       try {
         // Check whether the email is already registered before signing up.
         const emailCheckResponse = await fetch(
-          "http://localhost:8000/api/auth/checkemail",
+          "https://backend-projectexpense.onrender.com/api/auth/checkemail",
           {
             method: "POST",
             headers: {
@@ -79,7 +79,7 @@ const Home = () => {
 
         // Register only after the email check confirms it is new.
         const signinActivate = await fetch(
-          "http://localhost:8000/api/auth/Signup",
+          "https://backend-projectexpense.onrender.com/api/auth/Signup",
           {
             method: "POST",
             headers: {
@@ -121,7 +121,7 @@ const Home = () => {
     onSubmit: async (values) => {
       try {
         const loginActivate = await fetch(
-          "http://localhost:8000/api/auth/login",
+          "https://backend-projectexpense.onrender.com/api/auth/login",
           {
             method: "POST",
             headers: {

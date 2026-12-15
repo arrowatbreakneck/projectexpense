@@ -88,7 +88,7 @@ const CreateBudget = () => {
   setIsSaving(true);
 
   const response = await fetch(
-    "http://localhost:8000/api/budget/createNewbudget",
+    "https://backend-projectexpense.onrender.com/api/budget/createNewbudget",
     {
       method: "POST",
       headers: {

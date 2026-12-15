@@ -24,7 +24,7 @@ const CreateExpense = () => {
     onSubmit: async (values) => {
       try {
         const sendingValues = await fetch(
-          "http://localhost:8000/api/exp/addingExpense",
+          "https://backend-projectexpense.onrender.com/api/exp/addingExpense",
           {
             method: "POST",
             headers: {

@@ -10,7 +10,7 @@ const FinancePlanning = () => {
     onSubmit: async (values) => {
       try {
         const pushingGoals = await fetch(
-          "http://localhost:8000/api/finplan/finplanning",
+          "https://backend-projectexpense.onrender.com/api/finplan/finplanning",
           {
             method: "POST",
             headers: {

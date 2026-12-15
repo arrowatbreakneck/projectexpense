@@ -29,7 +29,7 @@ interface Expense {
       setError("");
 
       const response = await fetch(
-        "http://localhost:8000/api/exp/displayingExpense",
+        "https://backend-projectexpense.onrender.com/api/exp/displayingExpense",
         {
           method: "GET",
           headers: {
@@ -82,7 +82,7 @@ interface Expense {
 
     try {
       setActionLoading(true);
-      const response = await fetch("http://localhost:8000/api/exp/updateexpense", {
+      const response = await fetch("https://backend-projectexpense.onrender.com/api/exp/updateexpense", {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -118,7 +118,7 @@ interface Expense {
 
     try {
       setActionLoading(true);
-      const response = await fetch("http://localhost:8000/api/exp/deleteexpense", {
+      const response = await fetch("https://backend-projectexpense.onrender.com/api/exp/deleteexpense", {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",

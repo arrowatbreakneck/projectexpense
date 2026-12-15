@@ -31,7 +31,7 @@ const ProfilePage = () => {
     const fetchProfile = async () => {
       try {
         const res = await fetch(
-          "http://localhost:8000/api/profile/userProfile",
+          "https://backend-projectexpense.onrender.com/api/profile/userProfile",
           {
             method: "GET",
             headers: {
@@ -62,7 +62,7 @@ const handleBudget =()=>{
   const handleSave = async () => {
     try {
       const updatePro = await fetch(
-        "http://localhost:8000/api/profile/updateProfile",
+        "https://backend-projectexpense.onrender.com/api/profile/updateProfile",
         {
           method: "PUT",
           headers: {

@@ -36,7 +36,7 @@ interface EditForm {
   EmiIntrivals: string;
 }
 
-const API = "http://localhost:8000/api/recc";
+const API = "https://backend-projectexpense.onrender.com/api/recc";
 
 const DisplayReccuringExpense = () => {
   const navigate = useNavigate();

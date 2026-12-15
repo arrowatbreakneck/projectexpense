@@ -196,7 +196,7 @@ const FinancialReport = () => {
   const fetchExpenses = async () => {
     const token = localStorage.getItem("token");
     const response = await fetch(
-      "http://localhost:8000/api/exp/displayingExpense",
+      "https://backend-projectexpense.onrender.com/api/exp/displayingExpense",
       {
         method: "GET",
         headers: {
@@ -212,7 +212,7 @@ const FinancialReport = () => {
 
   const fetchIncome = async (): Promise<IncomeResponse | number | string> => {
     const token = localStorage.getItem("token");
-    const response = await fetch("http://localhost:8000/api/income/getIncome", {
+    const response = await fetch("https://backend-projectexpense.onrender.com/api/income/getIncome", {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

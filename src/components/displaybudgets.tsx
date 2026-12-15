@@ -47,7 +47,7 @@ const DisplayBudget = () => {
       setError("");
 
       const response = await fetch(
-        "http://localhost:8000/api/budget/displaybudgets",
+        "https://backend-projectexpense.onrender.com/api/budget/displaybudgets",
         {
           method: "GET",
           headers: {
@@ -128,7 +128,7 @@ const DisplayBudget = () => {
       setError("");
 
       const response = await fetch(
-        "http://localhost:8000/api/budget/deletebudget",
+        "https://backend-projectexpense.onrender.com/api/budget/deletebudget",
         {
           method: "DELETE",
           headers: {
@@ -199,7 +199,7 @@ const DisplayBudget = () => {
       setError("");
 
       const response = await fetch(
-        "http://localhost:8000/api/budget/updatebudget",
+        "https://backend-projectexpense.onrender.com/api/budget/updatebudget",
         {
           method: "PUT",
           headers: {

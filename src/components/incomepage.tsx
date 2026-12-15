@@ -29,7 +29,7 @@ const IncomeForm = () => {
         };
 
         const sendingValues = await fetch(
-          "http://localhost:8000/api/income/addingincome",
+          "https://backend-projectexpense.onrender.com/api/income/addingincome",
           {
             method: "POST",
             headers: {
@@ -87,7 +87,7 @@ const IncomeForm = () => {
         };
 
         const updateResponse = await fetch(
-          "http://localhost:8000/api/income/updateInc",
+          "https://backend-projectexpense.onrender.com/api/income/updateInc",
           {
             method: "PUT",
             headers: {

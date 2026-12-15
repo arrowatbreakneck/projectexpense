@@ -44,7 +44,7 @@ const DisplayGoals = () => {
       setError("");
 
       const response = await fetch(
-        "http://localhost:8000/api/finplan/getGoals",
+        "https://backend-projectexpense.onrender.com/api/finplan/getGoals",
         {
           method: "GET",
           headers: {
@@ -102,7 +102,7 @@ const DisplayGoals = () => {
         setActionError("");
 
         const response = await fetch(
-          "http://localhost:8000/api/finplan/updateGoal",
+          "https://backend-projectexpense.onrender.com/api/finplan/updateGoal",
           {
             method: "PUT",
             headers: {
@@ -175,7 +175,7 @@ const DisplayGoals = () => {
       setActionError("");
 
       const response = await fetch(
-        "http://localhost:8000/api/finplan/deleteGoal",
+        "https://backend-projectexpense.onrender.com/api/finplan/deleteGoal",
         {
           method: "DELETE",
           headers: {

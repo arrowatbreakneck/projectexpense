@@ -12,7 +12,7 @@ const reccuringExpense = () => {
     onSubmit: async (values) => {
       try {
         const recurringFetch = await fetch(
-          "http://localhost:8000/api/recc/addRecc",
+          "https://backend-projectexpense.onrender.com/api/recc/addRecc",
           {
             method: "POST",
             headers: {
