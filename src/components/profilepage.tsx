@@ -1,7 +1,8 @@
 
-import { useEffect, useState } from "react";
-import {  useNavigate } from "react-router-dom";
-
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Formik, Form, Field, ErrorMessage } from "formik";
+ 
 import {
   FaRedo,
   FaChartPie,
@@ -13,8 +14,11 @@ import {
   FaCamera,
   FaSave,
   FaTimes,
+  FaCog,
+  FaSignOutAlt,
+  FaLock,
 } from "react-icons/fa";
-
+ 
 const ProfilePage = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState<{
@@ -22,11 +26,16 @@ const ProfilePage = () => {
     email: string;
     profilePic?: string;
   } | null>(null);
-
+ 
   const [alter, setalter] = useState(false);
   const [newName, setNewName] = useState("");
   const [newPic, setNewPic] = useState("");
-
+ 
+  // Settings dropdown + sign out form state
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [showSignOutForm, setShowSignOutForm] = useState(false);
+  const settingsRef = useRef<HTMLDivElement | null>(null);
+ 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -39,11 +48,11 @@ const ProfilePage = () => {
             },
           }
         );
-
+ 
         if (!res.ok) throw new Error("Failed to fetch profile");
-
+ 
         const data = await res.json();
-
+ 
         setUser(data);
         setNewName(data.fullname ?? "");
         setNewPic(data.profilePic ?? "");
@@ -51,14 +60,38 @@ const ProfilePage = () => {
         console.error("Error fetching profile:", err);
       }
     };
-
+ 
     fetchProfile();
   }, []);
-
+ 
+  // Close the dropdown when clicking outside it, or pressing Escape
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        settingsRef.current &&
+        !settingsRef.current.contains(e.target as Node)
+      ) {
+        setSettingsOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSettingsOpen(false);
+        setShowSignOutForm(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+ 
 const handleBudget =()=>{
    navigate("/displaybudget");
 }
-
+ 
   const handleSave = async () => {
     try {
       const updatePro = await fetch(
@@ -75,11 +108,11 @@ const handleBudget =()=>{
           }),
         }
       );
-
+ 
       if (!updatePro.ok) {
         throw new Error("Failed to update profile");
       }
-
+ 
       const updated = await updatePro.json();
       setUser(updated);
       setNewName(updated.fullname ?? "");
@@ -89,7 +122,7 @@ const handleBudget =()=>{
       console.error("Error updating profile:", err);
     }
   };
-
+ 
   const navItems = [
     { label: "Recurring Expense", icon: FaRedo },
     { label: "Budgeting", icon: FaWallet },
@@ -97,17 +130,17 @@ const handleBudget =()=>{
     { label: "Financial Report", icon: FaFileAlt },
     { label: "Add Expense", icon: FaPlusCircle },
   ];
-
+ 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-violet-100 text-slate-800">
       
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div >
               {/* <FaChartPie /> */}
             </div>
-
+ 
             {/* <div> */}
               {/* <h1 className="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
                 Fina<span className="text-indigo-600">nsio</span>
@@ -137,7 +170,7 @@ const handleBudget =()=>{
           </a>
             </div>
           {/* </div> */}
-
+ 
          
           <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-wrap lg:justify-end lg:overflow-visible lg:pb-0">
             {navItems.map(({ label, icon: Icon }) => (
@@ -155,7 +188,7 @@ const handleBudget =()=>{
                       } :  label === "Financial Report" ? ()=>{
                         navigate("/financialReport")}:  label === "Recurring Expense" ? ()=>{
                         navigate("/getrecc")}:undefined 
-
+ 
                     
                     
                 }
@@ -170,6 +203,61 @@ const handleBudget =()=>{
               </button>
             ))}
           </nav>
+ 
+          {/* Settings button + dropdown.
+              Small/medium screens: pinned to the top-right of the header (beside the logo).
+              Large screens: sits at the end of the header row. */}
+          <div
+            ref={settingsRef}
+            className="absolute right-4 top-4 sm:right-6 lg:static lg:shrink-0"
+          >
+            <button
+              type="button"
+              aria-label="Settings"
+              aria-haspopup="menu"
+              aria-expanded={settingsOpen}
+              onClick={() => setSettingsOpen((prev) => !prev)}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border text-lg transition duration-200 ${
+                settingsOpen
+                  ? "border-indigo-400 bg-indigo-600 text-white"
+                  : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+              }`}
+            >
+              <FaCog className={settingsOpen ? "rotate-90 transition" : "transition"} />
+            </button>
+ 
+            {settingsOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-3 w-60 rounded-2xl border border-slate-100 bg-white p-5 text-center text-slate-800 shadow-2xl shadow-indigo-200/50 sm:w-64 lg:w-72"
+              >
+                <h4 className="break-words text-base font-bold text-slate-800 sm:text-lg">
+                  {user ? user.fullname : "Loading..."}
+                </h4>
+ 
+                <img
+                  src={
+                    user?.profilePic ||
+                    "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
+                  }
+                  alt={user?.fullname}
+                  className="mx-auto mt-3 h-20 w-20 rounded-full border-4 border-white object-cover shadow-md ring-2 ring-indigo-200 sm:h-24 sm:w-24"
+                />
+ 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSettingsOpen(false);
+                    setShowSignOutForm(true);
+                  }}
+                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-rose-200 transition hover:-translate-y-0.5 hover:shadow-lg"
+                >
+                  <FaSignOutAlt />
+                  Sign Out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 <section className="w-full px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
@@ -179,12 +267,12 @@ const handleBudget =()=>{
       <h3 className="text-lg font-bold text-slate-800 sm:text-xl lg:text-2xl">
         Add Your Income
       </h3>
-
+ 
       <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
         Add your income to help us to give a financial report for you.
       </p>
     </div>
-
+ 
     <button
       type="button"
       onClick={() => navigate("/addingincome")}
@@ -200,25 +288,25 @@ const handleBudget =()=>{
         <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200/60 sm:p-9 lg:p-10">
           <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-white/10" />
           <div className="pointer-events-none absolute -bottom-24 right-36 h-48 w-48 rounded-full bg-violet-300/20" />
-
+ 
           <div className="relative z-10 max-w-2xl">
             <p className="mb-2 text-sm font-medium tracking-wide text-indigo-100">
               YOUR FINANCIAL DASHBOARD
             </p>
-
+ 
             <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
               Welcome back{user?.fullname ? `, ${user.fullname}` : ""}!
             </h2>
-
+ 
             <p className="mt-3 max-w-lg text-sm leading-6 text-indigo-100 sm:text-base">
               Manage your profile and keep your financial journey organized,
               one step at a time.
             </p>
           </div>
-
+ 
           <FaChartPie className="absolute bottom-5 right-6 hidden text-7xl text-white/15 sm:block lg:right-12 lg:text-8xl" />
         </section>
-
+ 
        
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
         
@@ -227,7 +315,7 @@ const handleBudget =()=>{
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-lg text-indigo-600">
                 <FaUserEdit />
               </div>
-
+ 
               <div>
                 <h3 className="text-xl font-bold text-slate-800">
                   My Profile
@@ -237,7 +325,7 @@ const handleBudget =()=>{
                 </p>
               </div>
             </div>
-
+ 
             <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
               
               <div className="relative shrink-0">
@@ -250,12 +338,12 @@ const handleBudget =()=>{
                   alt={user?.fullname}
                   className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg ring-2 ring-indigo-200 sm:h-36 sm:w-36"
                 />
-
+ 
                 <div className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-sm text-white shadow">
                   <FaCamera />
                 </div>
               </div>
-
+ 
               
               <div className="w-full min-w-0 flex-1 text-center sm:text-left">
                 {alter ? (
@@ -276,7 +364,7 @@ const handleBudget =()=>{
                         className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
                       />
                     </div>
-
+ 
                     <div>
                       <label
                         htmlFor="profilePic"
@@ -293,7 +381,7 @@ const handleBudget =()=>{
                         className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
                       />
                     </div>
-
+ 
                     <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
                       <button
                         type="button"
@@ -303,7 +391,7 @@ const handleBudget =()=>{
                         <FaSave />
                         Save Changes
                       </button>
-
+ 
                       <button
                         type="button"
                         onClick={() => {
@@ -323,23 +411,23 @@ const handleBudget =()=>{
                     {/* <p className="mb-1 text-sm font-medium text-indigo-600">
                       Profile owner
                     </p> */}
-
+ 
                     <h3 className="break-words text-2xl font-extrabold text-slate-800 sm:text-3xl">
                       {user ? user.fullname : "Loading your profile..."}
                     </h3>
-
+ 
                     {user?.email && (
                       <p className="mt-3 flex min-w-0 items-center justify-center gap-2 break-all text-sm text-slate-500 sm:justify-start">
                         <FaEnvelope className="shrink-0 text-indigo-400" />
                         {user.email}
                       </p>
                     )}
-
+ 
                     <p className="mt-4 text-sm leading-6 text-slate-500">
                       Keep your personal details up to date for a more
                       personalized experience.
                     </p>
-
+ 
                     <button
                       type="button"
                       onClick={() => setalter(true)}
@@ -354,7 +442,7 @@ const handleBudget =()=>{
               </div>
             </div>
           </div>
-
+ 
           {/* Quick actions card */}
           <aside className="rounded-3xl border border-white bg-white/90 p-6 shadow-lg shadow-indigo-100/70 sm:p-8">
             <div className="mb-6">
@@ -365,7 +453,7 @@ const handleBudget =()=>{
                 Jump into your finances
               </p>
             </div>
-
+ 
             <div className="space-y-3">
               <div className="flex items-center gap-3 rounded-2xl bg-indigo-50 p-4 transition hover:bg-indigo-100">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-lg text-white">
@@ -382,7 +470,7 @@ const handleBudget =()=>{
                   </p>
                 </div>
               </div>
-
+ 
               <div className="flex items-center gap-3 rounded-2xl bg-violet-50 p-4 transition hover:bg-violet-100">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-lg text-white">
                   <FaWallet />
@@ -394,7 +482,7 @@ const handleBudget =()=>{
                   </p>
                 </div>
               </div>
-
+ 
               <div className="flex items-center gap-3 rounded-2xl bg-sky-50 p-4 transition hover:bg-sky-100">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-lg text-white">
                   <FaChartPie />
@@ -410,7 +498,7 @@ const handleBudget =()=>{
                   </p>
                 </div>
               </div>
-
+ 
               <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-4 transition hover:bg-amber-100">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-lg text-white">
                   <FaFileAlt />
@@ -429,13 +517,151 @@ const handleBudget =()=>{
             </div>
           </aside>
         </section>
-
+ 
         <footer className="py-8 text-center text-xs text-slate-400">
           Made for a clearer view of your finances.
         </footer>
       </main>
+ 
+      {/* Sign out password form (modal) */}
+      {showSignOutForm && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+          onClick={() => setShowSignOutForm(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="signout-title"
+            className="w-full max-w-sm rounded-3xl border border-white bg-white p-6 shadow-2xl shadow-indigo-300/40 sm:max-w-md sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-lg text-rose-600">
+                <FaLock />
+              </div>
+              <div className="min-w-0">
+                <h3
+                  id="signout-title"
+                  className="text-lg font-bold text-slate-800 sm:text-xl"
+                >
+                  Confirm Sign Out
+                </h3>
+                <p className="text-xs text-slate-500 sm:text-sm">
+                  Enter your password to log out
+                </p>
+              </div>
+            </div>
+ 
+            <Formik
+              initialValues={{ password: "" }}
+              validate={(values) => {
+                const errors: { password?: string } = {};
+                if (!values.password) {
+                  errors.password = "Password is required";
+                }
+                return errors;
+              }}
+              onSubmit={async (values, { setSubmitting, setStatus }) => {
+                setStatus(undefined);
+                try {
+                  const res = await fetch(
+                    "https://backend-projectexpense.onrender.com/api/auth/signOut",
+                    {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${localStorage.getItem(
+                          "token"
+                        )}`,
+                      },
+                      body: JSON.stringify({ password: values.password }),
+                    }
+                  );
+ 
+                  if (!res.ok) {
+                    let message = "Failed to sign out";
+                    try {
+                      const data = await res.json();
+                      message = data?.message || data?.error || message;
+                    } catch {
+                      /* response had no JSON body */
+                    }
+                    throw new Error(message);
+                  }
+ 
+                  localStorage.removeItem("token");
+                  setShowSignOutForm(false);
+                  navigate("/");
+                } catch (err) {
+                  console.error("Error signing out:", err);
+                  setStatus(
+                    err instanceof Error ? err.message : "Failed to sign out"
+                  );
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
+            >
+              {({ isSubmitting, status }) => (
+                <Form className="space-y-5" noValidate>
+                  <div>
+                    <label
+                      htmlFor="signout-password"
+                      className="mb-2 block text-sm font-semibold text-slate-700"
+                    >
+                      Password
+                    </label>
+                    <Field
+                      id="signout-password"
+                      name="password"
+                      type="password"
+                      autoComplete="current-password"
+                      autoFocus
+                      placeholder="Enter your password"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                    />
+                    <ErrorMessage
+                      name="password"
+                      component="p"
+                      className="mt-2 text-xs font-medium text-rose-600"
+                    />
+                  </div>
+ 
+                  {status && (
+                    <p className="rounded-xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-600 sm:text-sm">
+                      {status}
+                    </p>
+                  )}
+ 
+                  <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setShowSignOutForm(false)}
+                      disabled={isSubmitting}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <FaTimes />
+                      Cancel
+                    </button>
+ 
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-red-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-rose-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <FaSignOutAlt />
+                      {isSubmitting ? "Signing out..." : "Sign Out"}
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
-
+ 
 export default ProfilePage;
