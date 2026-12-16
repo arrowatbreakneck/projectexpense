@@ -346,7 +346,7 @@ const FinancialReport = () => {
     } catch (err) {
       console.error(err);
       setError(
-        "Unable to load your financial report. Please check your backend/API connection and try again."
+        "Unable to load your financial report.Add your income to check your financial report or Please check your backend/API connection and try again.you can add income in your profilepage"
       );
     } finally {
       setLoading(false);
