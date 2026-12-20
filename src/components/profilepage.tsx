@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
  
 import {
@@ -21,6 +21,7 @@ import {
  
 const ProfilePage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState<{
     fullname: string;
     email: string;
@@ -91,6 +92,19 @@ const ProfilePage = () => {
 const handleBudget =()=>{
    navigate("/displaybudget");
 }
+
+  const handleNavigation = (label: string) => {
+    const routes: Record<string, string> = {
+      "Recurring Expense": "/getrecc",
+      Budgeting: "/displaybudget",
+      "Financial Planning": "/Goals",
+      "Financial Report": "/financialReport",
+      "Add Expense": "/CreateExpense",
+    };
+
+    const route = routes[label];
+    if (route) navigate(route);
+  };
  
   const handleSave = async () => {
     try {
@@ -172,27 +186,14 @@ const handleBudget =()=>{
           {/* </div> */}
  
          
-          <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-wrap lg:justify-end lg:overflow-visible lg:pb-0">
+          {/* Desktop navigation */}
+          <nav className="hidden lg:flex flex-wrap items-center justify-end gap-2">
             {navItems.map(({ label, icon: Icon }) => (
               <button
                 key={label}
                 type="button"
-                onClick={
-                  label === "Add Expense"
-                    ? () => {
-                        navigate("/CreateExpense") 
-                        }: label === "Budgeting" ? ()=>{
-                          navigate("/displaybudget")
-                      }: label === "Financial Planning" ? ()=>{
-                        navigate("/Goals")
-                      } :  label === "Financial Report" ? ()=>{
-                        navigate("/financialReport")}:  label === "Recurring Expense" ? ()=>{
-                        navigate("/getrecc")}:undefined 
- 
-                    
-                    
-                }
-                className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-200 sm:px-4 ${
+                onClick={() => handleNavigation(label)}
+                className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 ${
                   label === "Add Expense"
                     ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:-translate-y-0.5 hover:shadow-lg"
                     : "border border-slate-100 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
@@ -203,7 +204,7 @@ const handleBudget =()=>{
               </button>
             ))}
           </nav>
- 
+
           {/* Settings button + dropdown.
               Small/medium screens: pinned to the top-right of the header (beside the logo).
               Large screens: sits at the end of the header row. */}
@@ -260,6 +261,88 @@ const handleBudget =()=>{
           </div>
         </div>
       </header>
+
+      {/* Innovative floating dock for medium and small screens */}
+      <nav
+        aria-label="Main navigation"
+        className="fixed inset-x-0 bottom-0 z-50 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 lg:hidden"
+      >
+        <div className="pointer-events-none absolute inset-x-8 bottom-3 h-12 rounded-full bg-indigo-500/20 blur-2xl" />
+        <div className="relative mx-auto grid max-w-xl grid-cols-5 items-end gap-1 rounded-[1.8rem] border border-white/10 bg-slate-950/90 px-2 pb-2 pt-3 shadow-[0_12px_40px_rgba(15,23,42,0.35)] ring-1 ring-black/10 backdrop-blur-2xl">
+
+          {navItems.map(({ label, icon: Icon }) => {
+            const routes: Record<string, string> = {
+              "Recurring Expense": "/getrecc",
+              Budgeting: "/displaybudget",
+              "Financial Planning": "/Goals",
+              "Financial Report": "/financialReport",
+              "Add Expense": "/CreateExpense",
+            };
+            const active = location.pathname === routes[label];
+            const isAddExpense = label === "Add Expense";
+            const shortLabel: Record<string, string> = {
+              "Recurring Expense": "Recurring",
+              Budgeting: "Budget",
+              "Financial Planning": "Planning",
+              "Financial Report": "Reports",
+              "Add Expense": "Add expense",
+            };
+
+            return (
+              <button
+                key={label}
+                type="button"
+                onClick={() => handleNavigation(label)}
+                aria-label={label}
+                aria-current={active ? "page" : undefined}
+                className={`group relative flex min-w-0 flex-col items-center justify-end gap-1.5 rounded-2xl px-0.5 py-1.5 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+                  isAddExpense ? "-mt-8" : "min-h-[3.65rem]"
+                }`}
+              >
+                {isAddExpense ? (
+                  <>
+                    <span className="relative flex h-[3.65rem] w-[3.65rem] items-center justify-center rounded-[1.35rem] bg-gradient-to-br from-indigo-400 via-indigo-600 to-violet-700 text-2xl text-white shadow-[0_8px_24px_rgba(99,102,241,0.5)] ring-[5px] ring-slate-950 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_30px_rgba(99,102,241,0.65)] group-active:scale-95">
+                      <Icon />
+                
+                    </span>
+                    <span className="whitespace-nowrap text-[9px] font-bold tracking-wide text-indigo-200 sm:text-[10px]">
+                      {shortLabel[label]}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className={`relative flex h-9 w-11 items-center justify-center rounded-2xl text-lg transition-all duration-300 ${
+                        active
+                          ? "bg-indigo-500/20 text-indigo-300 shadow-inner shadow-indigo-400/10"
+                          : "text-slate-400 group-hover:-translate-y-0.5 group-hover:bg-white/5 group-hover:text-white"
+                      }`}
+                    >
+                      <Icon />
+                      {active && (
+                        <span className="absolute -top-1 right-1 h-1.5 w-1.5 rounded-full bg-indigo-300 shadow-[0_0_8px_rgba(165,180,252,0.9)]" />
+                      )}
+                    </span>
+                    <span
+                      className={`max-w-full truncate text-[9px] font-semibold tracking-wide sm:text-[10px] ${
+                        active ? "text-indigo-200" : "text-slate-400 group-hover:text-slate-200"
+                      }`}
+                    >
+                      {shortLabel[label]}
+                    </span>
+                    <span
+                      className={`h-0.5 rounded-full transition-all duration-300 ${
+                        active ? "w-5 bg-indigo-400" : "w-0 bg-transparent"
+                      }`}
+                    />
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
 <section className="w-full px-4 pt-6 sm:px-6 sm:pt-8 lg:px-8">
   <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center rounded-2xl border border-indigo-100 bg-white/80 px-5 py-6 text-center shadow-md shadow-indigo-100/50 sm:px-8 sm:py-7 md:flex-row md:justify-between md:text-left lg:px-10 lg:py-8">
     
@@ -283,7 +366,7 @@ const handleBudget =()=>{
      </div>
 </section>
       
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl px-4 pt-8 pb-28 sm:px-6 sm:pt-12 sm:pb-28 lg:px-8 lg:py-12">
         {/* Welcome banner */}
         <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200/60 sm:p-9 lg:p-10">
           <div className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-white/10" />
