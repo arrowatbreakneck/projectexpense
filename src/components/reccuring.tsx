@@ -35,7 +35,7 @@ const reccuringExpense = () => {
 const today = new Date();
 
 const minDate = new Date(today);
-minDate.setMonth(minDate.getMonth() - 2);
+minDate.setFullYear(minDate.getFullYear() - 1);
 
 const maxDate = new Date(today);
 maxDate.setMonth(maxDate.getMonth() + 2);
@@ -51,7 +51,7 @@ const formatDate = (date: Date) => {
 
   return (
     <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
-      {/* ================= NAVBAR ================= */}
+      
       <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Logo */}
@@ -145,15 +145,15 @@ const formatDate = (date: Date) => {
         </div>
       </div>
 
-      {/* ================= MAIN ================= */}
+      
       <main className="relative isolate min-h-[calc(100vh-72px)] overflow-hidden px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
-        {/* Decorative background */}
+       
         <div className="pointer-events-none absolute -right-24 -top-20 -z-10 h-72 w-72 rounded-full bg-violet-300/30 blur-3xl sm:h-96 sm:w-96" />
 
         <div className="pointer-events-none absolute -bottom-24 -left-20 -z-10 h-72 w-72 rounded-full bg-indigo-300/30 blur-3xl sm:h-96 sm:w-96" />
 
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          {/* ================= LEFT INTRO ================= */}
+         
           <section className="mx-auto w-full max-w-xl text-center lg:mx-0 lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-indigo-600 shadow-sm sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
@@ -173,9 +173,9 @@ const formatDate = (date: Date) => {
               missing important expenses.
             </p>
 
-            {/* Feature cards */}
+           
             <div className="mt-8 grid grid-cols-1 gap-3 text-left sm:grid-cols-3 lg:grid-cols-1">
-              {/* Card 1 */}
+              
               <div className="flex items-center gap-4 rounded-2xl border border-white bg-white/70 p-4 shadow-sm backdrop-blur-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                   <svg
@@ -203,7 +203,7 @@ const formatDate = (date: Date) => {
                 </div>
               </div>
 
-              {/* Card 2 */}
+              
               <div className="flex items-center gap-4 rounded-2xl border border-white bg-white/70 p-4 shadow-sm backdrop-blur-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                   <svg
@@ -231,7 +231,7 @@ const formatDate = (date: Date) => {
                 </div>
               </div>
 
-              {/* Card 3 */}
+              
               <div className="flex items-center gap-4 rounded-2xl border border-white bg-white/70 p-4 shadow-sm backdrop-blur-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                   <svg
@@ -265,11 +265,11 @@ const formatDate = (date: Date) => {
             </div>
           </section>
 
-          {/* ================= FORM CARD ================= */}
+         
           <section className="mx-auto w-full max-w-xl">
             <div className="overflow-hidden rounded-3xl border border-white bg-white shadow-[0_24px_80px_-24px_rgba(49,46,129,0.22)]">
 
-              {/* Form Header */}
+              
               <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 px-5 py-7 text-white sm:px-8 sm:py-9">
                 <div className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border-[24px] border-white/20" />
 
@@ -290,7 +290,7 @@ const formatDate = (date: Date) => {
                     </p>
                   </div>
 
-                  {/* Recurring icon */}
+                 
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-inner sm:h-14 sm:w-14">
                     <svg
                       className="h-7 w-7 sm:h-8 sm:w-8"
@@ -327,7 +327,7 @@ const formatDate = (date: Date) => {
                 </div>
               </div>
 
-              {/* ================= FORMIK FORM ================= */}
+              
               <form
                 onSubmit={formik.handleSubmit}
                 className="space-y-5 p-5 sm:space-y-6 sm:p-8"

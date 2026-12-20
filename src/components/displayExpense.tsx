@@ -266,7 +266,7 @@ interface Expense {
         </div>
       </nav>
 
-      {/* Main Section */}
+     
       <main className="relative isolate min-h-[calc(100vh-72px)] overflow-hidden px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
 
         {/* Background Decorations */}
