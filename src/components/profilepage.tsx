@@ -32,7 +32,7 @@ const ProfilePage = () => {
   const [newName, setNewName] = useState("");
   const [newPic, setNewPic] = useState("");
  
-  // Settings dropdown + sign out form state
+  
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showSignOutForm, setShowSignOutForm] = useState(false);
   const settingsRef = useRef<HTMLDivElement | null>(null);

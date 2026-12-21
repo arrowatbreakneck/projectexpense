@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import {
   FaEdit,
@@ -10,6 +10,10 @@ import {
   FaMoneyBillWave,
   FaPlus,
   FaRedo,
+  FaChartPie,
+  FaFileAlt,
+  FaPlusCircle,
+  FaHome,
 } from "react-icons/fa";
 
 interface Budget {
@@ -27,6 +31,72 @@ interface UpdateBudgetValues {
 
 const DisplayBudget = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const navItems = [
+    { label: "Recurring Expense", shortLabel: "Recurring", icon: FaRedo, path: "/getrecc" },
+    { label: "Budgeting", shortLabel: "Budget", icon: FaWallet, path: "/displaybudget" },
+    { label: "Financial Planning", shortLabel: "Planning", icon: FaChartPie, path: "/Goals" },
+    { label: "Financial Report", shortLabel: "Reports", icon: FaFileAlt, path: "/financialReport" },
+    { label: "Add Expense", shortLabel: "Add expense", icon: FaPlusCircle, path: "/CreateExpense" },
+  ];
+
+  const Navbar = () => (
+    <>
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
+        <div className="mx-auto flex min-h-[72px] max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <a href="/profilePage" className="flex shrink-0 items-center gap-3" aria-label="Finansio home">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" className="h-6 w-6 text-white">
+                  <path d="M4 17V7l5 6 3-4 3 4 5-6v10" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span className="text-xl font-extrabold tracking-tight sm:text-2xl">finansio<span className="text-indigo-400">.</span></span>
+            </a>
+          </div>
+          <nav aria-label="Desktop navigation" className="hidden w-full flex-wrap items-center justify-center gap-2 lg:flex lg:w-auto lg:justify-end">
+            {navItems.map(({ label, icon: Icon, path }) => {
+              const active = location.pathname.toLowerCase() === path.toLowerCase();
+              return (
+                <button key={label} type="button" onClick={() => navigate(path)} aria-current={active ? "page" : undefined} className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-200 ${label === "Add Expense" ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/20 hover:-translate-y-0.5" : active ? "border border-indigo-400/40 bg-indigo-500/20 text-white" : "border border-white/10 bg-white/5 text-slate-300 hover:border-indigo-400/40 hover:bg-indigo-500/15 hover:text-white"}`}>
+                  <Icon className="text-base" /><span>{label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+      <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 lg:hidden">
+        <div className="pointer-events-none absolute inset-x-8 bottom-3 h-12 rounded-full bg-indigo-500/20 blur-2xl" />
+        <div className="relative mx-auto grid max-w-xl grid-cols-6 items-end gap-1 rounded-[1.8rem] border border-white/10 bg-slate-950/95 px-2 pb-2 pt-3 shadow-[0_12px_40px_rgba(15,23,42,0.35)] ring-1 ring-black/10 backdrop-blur-2xl">
+          <button
+            type="button"
+            onClick={() => navigate("/profilePage")}
+            aria-label="Home"
+            className="group flex min-w-0 min-h-[3.65rem] flex-col items-center justify-end gap-1.5 rounded-2xl px-0.5 py-1.5 text-slate-400 transition hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+          >
+            <span className="flex h-9 w-10 items-center justify-center rounded-2xl text-lg transition group-hover:-translate-y-0.5 group-hover:bg-white/5"><FaHome /></span>
+            <span className="text-[9px] font-semibold tracking-wide sm:text-[10px]">Home</span>
+          </button>
+          {navItems.map(({ label, shortLabel, icon: Icon, path }) => {
+            const currentPath = location.pathname.replace(/\/$/, "").toLowerCase();
+            const active = currentPath === path.replace(/\/$/, "").toLowerCase();
+            const isAdd = label === "Add Expense";
+            return (
+              <button key={label} type="button" onClick={() => navigate(path)} aria-label={label} aria-current={active ? "page" : undefined} className={`group relative flex min-w-0 flex-col items-center justify-end gap-1.5 rounded-2xl px-0.5 py-1.5 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${isAdd ? "-mt-8" : "min-h-[3.65rem]"}`}>
+                {isAdd ? (
+                  <><span className="relative flex h-[3.65rem] w-[3.65rem] items-center justify-center rounded-[1.35rem] bg-gradient-to-br from-indigo-400 via-indigo-600 to-violet-700 text-2xl text-white shadow-[0_8px_24px_rgba(99,102,241,0.5)] ring-[5px] ring-slate-950 transition duration-300 group-hover:-translate-y-1 group-active:scale-95"><Icon /></span><span className="whitespace-nowrap text-[9px] font-bold tracking-wide text-indigo-200 sm:text-[10px]">{shortLabel}</span></>
+                ) : (
+                  <><span className={`relative flex h-9 w-11 items-center justify-center rounded-2xl text-lg transition-all duration-300 ${active ? "bg-indigo-500/20 text-indigo-300 shadow-inner shadow-indigo-400/10" : "text-slate-400 group-hover:-translate-y-0.5 group-hover:bg-white/5 group-hover:text-white"}`}><Icon />{active && <span className="absolute -top-1 right-1 h-1.5 w-1.5 rounded-full bg-indigo-300 shadow-[0_0_8px_rgba(165,180,252,0.9)]" />}</span><span className={`max-w-full truncate text-[9px] font-semibold tracking-wide sm:text-[10px] ${active ? "text-indigo-200" : "text-slate-400 group-hover:text-slate-200"}`}>{shortLabel}</span><span className={`h-0.5 rounded-full transition-all duration-300 ${active ? "w-5 bg-indigo-400" : "w-0 bg-transparent"}`} /></>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </>
+  );
 
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [loading, setLoading] = useState(true);
@@ -258,63 +328,10 @@ const DisplayBudget = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-violet-100">
 
-        {/* NAVBAR */}
-        <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
-          <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-
-            <a
-              href="/"
-              className="flex items-center gap-3"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.3"
-                  className="h-6 w-6 text-white"
-                >
-                  <path
-                    d="M4 17V7l5 6 3-4 3 4 5-6v10"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
-                finansio<span className="text-indigo-400">.</span>
-              </span>
-            </a>
-
-            <a
-              href="/profilePage"
-              className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-4"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="h-5 w-5"
-              >
-                <path
-                  d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-
-              <span className="hidden sm:inline">
-                Home
-              </span>
-            </a>
-
-          </div>
-        </nav>
+        <Navbar />
 
         {/* LOADING CONTENT */}
-        <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <main className="mx-auto max-w-7xl px-4 pb-32 pt-10 sm:px-6 lg:px-8 lg:pb-10">
 
           <div className="mb-10 animate-pulse text-center">
             <div className="mx-auto h-5 w-40 rounded-full bg-indigo-200" />
@@ -356,83 +373,10 @@ const DisplayBudget = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-violet-100 text-slate-800">
 
-      {/* ==========================================
-          NAVBAR
-      ========================================== */}
-
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
-
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-
-          {/* BRAND */}
-
-          <a
-            href="/"
-            className="flex items-center gap-3"
-          >
-
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
-
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.3"
-                className="h-6 w-6 text-white"
-              >
-                <path
-                  d="M4 17V7l5 6 3-4 3 4 5-6v10"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-
-            </div>
-
-            <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
-              finansio<span className="text-indigo-400">.</span>
-            </span>
-
-          </a>
-
-          {/* HOME */}
-
-          <div className="flex items-center gap-2">
-
-            <a
-              href="/profilePage"
-              aria-label="Go to home page"
-              className="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:bg-indigo-500/20 hover:text-white sm:px-4"
-            >
-
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                className="h-5 w-5 transition-transform group-hover:-translate-y-0.5"
-              >
-                <path
-                  d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-
-              <span className="hidden sm:inline">
-                Home
-              </span>
-
-            </a>
-
-          </div>
-
-        </div>
-
-      </nav>
+      <Navbar />
 
       
-      <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl px-4 pb-32 pt-8 sm:px-6 sm:pt-12 lg:px-8 lg:pb-8">
 
        
         <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-indigo-600 to-violet-600 p-6 text-white shadow-xl shadow-indigo-200/60 sm:p-9 lg:p-10">
