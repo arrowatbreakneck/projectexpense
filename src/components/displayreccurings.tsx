@@ -9,14 +9,11 @@ import {
   FaWallet,
   FaFileAlt,
   FaPlusCircle,
-  FaUserEdit,
-  FaEnvelope,
-  FaCamera,
+ 
   
   
   FaCog,
-  FaSignOutAlt,
-  FaLock,
+  
   FaCalendarAlt,
   FaMoneyBillWave,
   FaCreditCard,
@@ -55,9 +52,9 @@ const DisplayReccuringExpense = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-   const [settingsOpen, setSettingsOpen] = useState(false);
-    const [showSignOutForm, setShowSignOutForm] = useState(false);
-    const settingsRef = useRef<HTMLDivElement | null>(null);
+  //  const [settingsOpen, setSettingsOpen] = useState(false);
+  //   const [showSignOutForm, setShowSignOutForm] = useState(false);
+  //   const settingsRef = useRef<HTMLDivElement | null>(null);
    
 
   const [recurringExpenses, setRecurringExpenses] = useState<
@@ -128,28 +125,28 @@ const DisplayReccuringExpense = () => {
     fetchRecurringExpenses();
   }, []);
 
- useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        settingsRef.current &&
-        !settingsRef.current.contains(e.target as Node)
-      ) {
-        setSettingsOpen(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSettingsOpen(false);
-        setShowSignOutForm(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
+//  useEffect(() => {
+//     const handleClickOutside = (e: MouseEvent) => {
+//       if (
+//         settingsRef.current &&
+//         !settingsRef.current.contains(e.target as Node)
+//       ) {
+//         setSettingsOpen(false);
+//       }
+//     };
+//     const handleEscape = (e: KeyboardEvent) => {
+//       if (e.key === "Escape") {
+//         setSettingsOpen(false);
+//         setShowSignOutForm(false);
+//       }
+//     };
+//     document.addEventListener("mousedown", handleClickOutside);
+//     document.addEventListener("keydown", handleEscape);
+//     return () => {
+//       document.removeEventListener("mousedown", handleClickOutside);
+//       document.removeEventListener("keydown", handleEscape);
+//     };
+//   }, []);
  
     const handleNavigation = (label: string) => {
     const routes: Record<string, string> = {
@@ -392,29 +389,7 @@ const DisplayReccuringExpense = () => {
                  ))}
                </nav>
      
-               {/* Settings button + dropdown.
-                   Small/medium screens: pinned to the top-right of the header (beside the logo).
-                   Large screens: sits at the end of the header row. */}
-               <div
-                 ref={settingsRef}
-                 className="absolute right-4 top-4 sm:right-6 lg:static lg:shrink-0"
-               >
-                 <button
-                   type="button"
-                   aria-label="Settings"
-                   aria-haspopup="menu"
-                   aria-expanded={settingsOpen}
-                   onClick={() => setSettingsOpen((prev) => !prev)}
-                   className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border text-lg transition duration-200 ${
-                     settingsOpen
-                       ? "border-indigo-400 bg-indigo-600 text-white"
-                       : "border-white/20 bg-white/10 text-white hover:bg-white/20"
-                   }`}
-                 >
-                   <FaCog className={settingsOpen ? "rotate-90 transition" : "transition"} />
-                 </button>
-      
-               </div>
+           
              </div>
            </header>
      

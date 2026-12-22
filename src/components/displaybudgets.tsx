@@ -1,4 +1,4 @@
-import { useEffect, useState,useRef } from "react";
+import { useEffect, useState} from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import {
@@ -13,9 +13,7 @@ import {
   FaChartPie,
   FaFileAlt,
   FaPlusCircle,
-  FaHome,
-  FaCog,
-  FaSignOutAlt ,
+ 
 } from "react-icons/fa";
 
 interface Budget {
@@ -35,9 +33,8 @@ const DisplayBudget = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-   const [settingsOpen, setSettingsOpen] = useState(false);
-    const [showSignOutForm, setShowSignOutForm] = useState(false);
-    const settingsRef = useRef<HTMLDivElement | null>(null);
+  
+    // const settingsRef = useRef<HTMLDivElement | null>(null);
 
 const navItems = [
     { label: "Recurring Expense", icon: FaRedo },
@@ -47,28 +44,28 @@ const navItems = [
     { label: "Add Expense", icon: FaPlusCircle },
 ];
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        settingsRef.current &&
-        !settingsRef.current.contains(e.target as Node)
-      ) {
-        setSettingsOpen(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSettingsOpen(false);
-        setShowSignOutForm(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
+  // useEffect(() => {
+  //   const handleClickOutside = (e: MouseEvent) => {
+  //     if (
+  //       settingsRef.current &&
+  //       !settingsRef.current.contains(e.target as Node)
+  //     ) {
+  //       setSettingsOpen(false);
+  //     }
+  //   };
+  //   const handleEscape = (e: KeyboardEvent) => {
+  //     if (e.key === "Escape") {
+  //       setSettingsOpen(false);
+  //       setShowSignOutForm(false);
+  //     }
+  //   };
+  //   document.addEventListener("mousedown", handleClickOutside);
+  //   document.addEventListener("keydown", handleEscape);
+  //   return () => {
+  //     document.removeEventListener("mousedown", handleClickOutside);
+  //     document.removeEventListener("keydown", handleEscape);
+  //   };
+  // }, []);
 
    const handleNavigation = (label: string) => {
     const routes: Record<string, string> = {
