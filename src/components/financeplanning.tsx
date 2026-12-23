@@ -7,7 +7,7 @@ import {
   FaChartPie,
   FaWallet,
   FaFileAlt,
-  FaPlusCircle,
+  
   FaReceipt,
  
 } from "react-icons/fa";

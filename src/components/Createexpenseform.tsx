@@ -6,7 +6,7 @@ import {
   FaRedo,
   FaChartPie,
   FaWallet,
-  FaFileAlt,
+ 
  FaPlusCircle ,
   FaReceipt,
  

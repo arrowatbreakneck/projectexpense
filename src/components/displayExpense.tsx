@@ -6,17 +6,10 @@ import {
   FaRedo,
   FaChartPie,
   FaWallet,
-  FaFileAlt,
+  
   FaPlusCircle,
    FaReceipt,
-  FaBullseye,
-  FaCalendarAlt,
-  FaMoneyBillWave,
-  FaSpinner,
-  FaEdit,
-  FaTrash,
-  FaSave,
-  FaTimes,
+  
 } from "react-icons/fa";
 
 const DisplayExpense = () => {
