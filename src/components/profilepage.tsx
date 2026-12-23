@@ -301,7 +301,7 @@ const handleBudget =()=>{
               >
                 {isAddExpense ? (
                   <>
-                    <span className="relative flex h-[3.65rem] w-[3.65rem] items-center justify-center rounded-[1.35rem] bg-gradient-to-br from-indigo-400 via-indigo-600 to-violet-700 text-2xl text-white shadow-[0_8px_24px_rgba(99,102,241,0.5)] ring-[5px] ring-slate-950 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_30px_rgba(99,102,241,0.65)] group-active:scale-95">
+                    <span className="relative flex h-[3.65rem] w-[3.65rem] items-center justify-center rounded-[1.35rem] bg-gradient-to-br from-indigo-400 via-indigo-600 to-violet-700 text-2xl text-white shadow-[0_4px_8px_rgba(99,102,241,0.5)] ring-[1px] ring-slate-950 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_1px_1px_rgba(99,102,241,0.65)] group-active:scale-95">
                       <Icon />
                 
                     </span>
@@ -378,7 +378,7 @@ const handleBudget =()=>{
             </p>
  
             <h2 className="text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
-              Welcome back{user?.fullname ? `, ${user.fullname}` : ""}!
+              Welcome {user?.fullname ? `, ${user.fullname}` : ""}!
             </h2>
  
             <p className="mt-3 max-w-lg text-sm leading-6 text-indigo-100 sm:text-base">
