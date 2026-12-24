@@ -125,36 +125,14 @@ const DisplayReccuringExpense = () => {
     fetchRecurringExpenses();
   }, []);
 
-//  useEffect(() => {
-//     const handleClickOutside = (e: MouseEvent) => {
-//       if (
-//         settingsRef.current &&
-//         !settingsRef.current.contains(e.target as Node)
-//       ) {
-//         setSettingsOpen(false);
-//       }
-//     };
-//     const handleEscape = (e: KeyboardEvent) => {
-//       if (e.key === "Escape") {
-//         setSettingsOpen(false);
-//         setShowSignOutForm(false);
-//       }
-//     };
-//     document.addEventListener("mousedown", handleClickOutside);
-//     document.addEventListener("keydown", handleEscape);
-//     return () => {
-//       document.removeEventListener("mousedown", handleClickOutside);
-//       document.removeEventListener("keydown", handleEscape);
-//     };
-//   }, []);
  
     const handleNavigation = (label: string) => {
     const routes: Record<string, string> = {
       "Recurring Expense": "/getrecc",
-      Budgeting: "/displaybudget",
+      "Budgeting": "/displaybudget",
       "Financial Planning": "/Goals",
       "Financial Report": "/financialReport",
-      "Add Expense": "/CreateExpense",
+      "create reccuring": "/reccExp",
     };
  const route = routes[label];
     if (route) navigate(route);
@@ -326,7 +304,7 @@ const DisplayReccuringExpense = () => {
     { label: "Budgeting", icon: FaWallet },
     { label: "Financial Planning", icon: FaChartPie },
     { label: "Financial Report", icon: FaFileAlt },
-    { label: "Add Expense", icon: FaPlusCircle },
+    { label: "create reccuring", icon: FaPlusCircle },
   ];
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-violet-100 text-slate-800">
@@ -378,7 +356,7 @@ const DisplayReccuringExpense = () => {
                      type="button"
                      onClick={() => handleNavigation(label)}
                      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 ${
-                       label === "Add Expense"
+                       label === "Recurring Expense"
                          ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:-translate-y-0.5 hover:shadow-lg"
                          : "border border-slate-100 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                      }`}
@@ -404,19 +382,19 @@ const DisplayReccuringExpense = () => {
                {navItems.map(({ label, icon: Icon }) => {
                  const routes: Record<string, string> = {
                    "Recurring Expense": "/getrecc",
-                   Budgeting: "/displaybudget",
+                   "Budgeting": "/displaybudget",
                    "Financial Planning": "/Goals",
                    "Financial Report": "/financialReport",
-                   "Add Expense": "/CreateExpense",
+                   "create reccuring": "/reccExp",
                  };
                  const active = location.pathname === routes[label];
-                 const isAddExpense = label === "Add Expense";
+                 const isAddExpense = label === "create reccuring";
                  const shortLabel: Record<string, string> = {
                    "Recurring Expense": "Recurring",
-                   Budgeting: "Budget",
+                   "Budgeting": "Budget",
                    "Financial Planning": "Planning",
                    "Financial Report": "Reports",
-                   "Add Expense": "Add expense",
+                   "create reccuring": "Add reccuring",
                  };
      
                  return (
@@ -432,7 +410,7 @@ const DisplayReccuringExpense = () => {
                    >
                      {isAddExpense ? (
                        <>
-                         <span className="relative flex h-[3.65rem] w-[3.65rem] items-center justify-center rounded-[1.35rem] bg-gradient-to-br from-indigo-400 via-indigo-600 to-violet-700 text-2xl text-white shadow-[0_8px_24px_rgba(99,102,241,0.5)] ring-[5px] ring-slate-950 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_30px_rgba(99,102,241,0.65)] group-active:scale-95">
+                         <span className="relative flex h-[3.65rem] w-[3.65rem] items-center justify-center rounded-[1.35rem] bg-gradient-to-br from-indigo-400 via-indigo-600 to-violet-700 text-2xl text-white shadow-[0_2px_10px_rgba(99,102,241,0.5)] ring-[1px] ring-slate-950 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_30px_rgba(99,102,241,0.65)] group-active:scale-95">
                            <Icon />
                      
                          </span>

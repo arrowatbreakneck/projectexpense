@@ -5,7 +5,8 @@ import {
   FaChartPie,
   FaWallet,
   FaFileAlt,
-  FaPlusCircle,
+  
+  FaReceipt,
  
 } from "react-icons/fa";
 import {
@@ -367,10 +368,10 @@ const FinancialReport = () => {
   const handleNavigation = (label: string) => {
     const routes: Record<string, string> = {
       "Recurring Expense": "/getrecc",
-      Budgeting: "/displaybudget",
+      "Budgeting": "/displaybudget",
       "Financial Planning": "/Goals",
-      "Financial Report": "/financialReport",
-      "Add Expense": "/CreateExpense",
+      "All expenses": "/CreateExpense",
+      "Financial Report": "/financialReport"
     };
 
     const route = routes[label];
@@ -527,8 +528,9 @@ const FinancialReport = () => {
     { label: "Recurring Expense", icon: FaRedo },
     { label: "Budgeting", icon: FaWallet },
     { label: "Financial Planning", icon: FaChartPie },
+     { label: "All expenses", icon: FaReceipt},
     { label: "Financial Report", icon: FaFileAlt },
-    { label: "Add Expense", icon: FaPlusCircle },
+   
   ];
 
   return (
@@ -579,7 +581,7 @@ const FinancialReport = () => {
                      type="button"
                      onClick={() => handleNavigation(label)}
                      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 ${
-                       label === "Add Expense"
+                       label === "Financial Report"
                          ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-200 hover:-translate-y-0.5 hover:shadow-lg"
                          : "border border-slate-100 bg-white text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
                      }`}
