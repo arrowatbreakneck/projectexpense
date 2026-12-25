@@ -28,7 +28,7 @@ const Home = () => {
     },
     onSubmit: async (values) => {
       try {
-        // Check whether the email is already registered before signing up.
+        
         const emailCheckResponse = await fetch(
           "https://backend-projectexpense.onrender.com/api/auth/checkemail",
           {
@@ -46,7 +46,7 @@ const Home = () => {
         try {
           emailCheckData = JSON.parse(emailCheckText);
         } catch {
-          // The API may return plain text instead of JSON.
+          
         }
 
         const emailStatus =
@@ -77,7 +77,7 @@ const Home = () => {
           return;
         }
 
-        // Register only after the email check confirms it is new.
+       
         const signinActivate = await fetch(
           "https://backend-projectexpense.onrender.com/api/auth/Signup",
           {
@@ -112,7 +112,7 @@ const Home = () => {
     },
   });
 
-  // Login formik
+ 
   const loginFormik = useFormik({
     initialValues: {
       email: "",
@@ -137,7 +137,7 @@ const Home = () => {
         if (loginActivate.ok && serverloginResponse.token) {
           localStorage.setItem("token", serverloginResponse.token);
           showNotification("Login successful!", "success");
-          window.setTimeout(() => navigate("/profilePage"), 900);
+          window.setTimeout(() => navigate("/profilePage"), 400);
         } else {
           showNotification(
             "Check the username and password and try again",
@@ -181,11 +181,11 @@ const Home = () => {
         </div>
       )}
 
-      {/* NAVBAR */}
+      
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
         <div className="mx-auto flex min-h-[72px] w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
-          {/* LOGO */}
+          
           <a
             href="/"
             className="flex items-center gap-3 transition duration-200 hover:opacity-90"
@@ -211,7 +211,7 @@ const Home = () => {
             </span>
           </a>
 
-          {/* LOGIN / SIGNUP - LEFT SIDE OF NAVBAR */}
+          
           <nav className="flex items-center gap-2 sm:gap-3">
 
             <button
@@ -244,19 +244,19 @@ const Home = () => {
         </div>
       </header>
 
-      {/* MAIN */}
+      
       <main className="relative flex min-h-[calc(100vh-72px)] w-full items-center justify-center overflow-hidden px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
 
-        {/* Decorative background circles */}
+        
         <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-indigo-300/20 blur-3xl" />
         <div className="pointer-events-none absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-violet-300/30 blur-3xl" />
         <div className="pointer-events-none absolute left-1/2 top-1/3 h-40 w-40 -translate-x-1/2 rounded-full bg-indigo-200/20 blur-3xl" />
 
-        {/* HOME / HERO */}
+        
         {!formType && (
           <section className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
 
-            {/* LEFT CONTENT */}
+            
             <div className="text-center lg:text-left">
 
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-white/80 px-4 py-2 text-xs font-bold tracking-wide text-indigo-600 shadow-sm sm:text-sm">
@@ -298,7 +298,7 @@ const Home = () => {
 
               </div>
 
-              {/* Small feature cards */}
+              
               <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
 
                 <div className="rounded-2xl border border-white bg-white/70 p-4 text-center shadow-sm backdrop-blur-sm">
@@ -618,7 +618,7 @@ const Home = () => {
                 </div>
               </div>
 
-              {/* LOGIN FORM SIDE */}
+              
               <div className="p-6 sm:p-9 lg:p-12">
 
                 <div className="mb-8">

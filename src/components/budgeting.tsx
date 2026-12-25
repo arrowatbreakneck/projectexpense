@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState,useEffect } from "react";
+
 import { useFormik } from "formik";
 import { useNavigate } from "react-router-dom";
 import {
@@ -39,10 +40,21 @@ const CreateBudget = () => {
   const [customCategories, setCustomCategories] = useState<string[]>([]);
   const [showCustomCategory, setShowCustomCategory] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [notify,setnotify]=useState(false);
   const navigate = useNavigate();
 
   const categories = [...DEFAULT_CATEGORIES, ...customCategories];
+
+ useEffect(() => {
+    if (!notify) return;
+
+    const timer = window.setTimeout(() => {
+      setnotify(false);
+    }, 3500);
+
+    return () => window.clearTimeout(timer);
+  }, [notify]);
+
 
   const formik = useFormik<BudgetFormValues>({
     initialValues: {
@@ -52,7 +64,7 @@ const CreateBudget = () => {
       customCategory: "",
     },
     onSubmit: async (values) => {
-      setMessage(null);
+     
       const budgets = values.budgets;
 
       const invalidBudget = budgets.some(
@@ -112,20 +124,21 @@ const CreateBudget = () => {
 
   if (!response.ok) {
     console.error("Backend error:", response.status, data);
-    setMessage(data.message || "Failed to save budgets");
+   
     return;
   }
 
-  console.log("Success:", data);
- 
+if(response.ok){
   formik.resetForm();
-  setMessage("success");
-  setTimeout(()=>{
-   setMessage(null);
- },5000);
+  setnotify(true);
+}
+ 
+  
+  
+ 
 } catch (error) {
   console.error("Request failed:", error);
-  setMessage("Unable to connect to the server");
+  
 } finally {
   setIsSaving(false);
 }
@@ -233,6 +246,64 @@ const handleNavigation = (label: string) => {
 
   return (
    <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
+
+    {notify && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="fixed right-3 top-4 z-[100] w-[calc(100%-1.5rem)] max-w-sm sm:right-6 sm:top-6 sm:w-[380px] md:right-8"
+        >
+          <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-2xl shadow-slate-900/15 sm:p-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 sm:h-12 sm:w-12">
+              <svg
+                className="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+
+            <div className="min-w-0 flex-1 pt-0.5">
+              <h3 className="text-sm font-extrabold text-slate-800 sm:text-base">
+                budget Added Successfully!
+              </h3>
+              <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
+                Your financial budget has been added.follow your budget regularly!
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setnotify(false)}
+              aria-label="Close notification"
+              className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
   
 <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
           <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
@@ -634,7 +705,7 @@ const handleNavigation = (label: string) => {
                           >
                             <option value="Weekly">Weekly</option>
                             <option value="Monthly">Monthly</option>
-                            <option value="Yearly">Yearly</option>
+                            <option value="Yearly">Annually</option>
                           </select>
                         </div>
                       </div>
@@ -732,20 +803,7 @@ const handleNavigation = (label: string) => {
                   </p>
                 </div>
 
-                {/* Success / error feedback */}
-                {message && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className={`rounded-xl border px-4 py-3 text-sm font-medium ${
-                      message === "success"
-                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                        : "border-rose-200 bg-rose-50 text-rose-700"
-                    }`}
-                  >
-                    {message}
-                  </div>
-                )}
+              
 
                 {/* Done button */}
                 <button

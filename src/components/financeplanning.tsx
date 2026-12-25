@@ -1,4 +1,5 @@
 import { useFormik } from "formik";
+import { useEffect, useState } from "react";
 import {  useNavigate } from "react-router-dom";
 
 
@@ -14,6 +15,18 @@ import {
 
 const FinancePlanning = () => {
 const navigate = useNavigate();
+const [notify,setnotify]=useState(false);
+
+  
+  useEffect(() => {
+    if (!notify) return;
+
+    const timer = window.setTimeout(() => {
+      setnotify(false);
+    }, 3500);
+
+    return () => window.clearTimeout(timer);
+  }, [notify]);
 
   const formik = useFormik({
     initialValues: {
@@ -36,6 +49,14 @@ const navigate = useNavigate();
         );
 
         const data = await pushingGoals.json();
+
+        if (pushingGoals.ok) {
+          formik.resetForm();
+          setnotify(true);
+        } else {
+          console.error(data?.message || "Unable to save financial goal.");
+        }
+
         console.log(data);
       } catch (error) {
         console.log("error in sending data");
@@ -67,7 +88,65 @@ const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#f5f6ff] text-slate-800">
 
-      
+      {/* Responsive success notification */}
+      {notify && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="fixed right-3 top-4 z-[100] w-[calc(100%-1.5rem)] max-w-sm sm:right-6 sm:top-6 sm:w-[380px] md:right-8"
+        >
+          <div className="flex items-start gap-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-2xl shadow-slate-900/15 sm:p-5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 sm:h-12 sm:w-12">
+              <svg
+                className="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+
+            <div className="min-w-0 flex-1 pt-0.5">
+              <h3 className="text-sm font-extrabold text-slate-800 sm:text-base">
+                Goal Added Successfully!
+              </h3>
+              <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
+                Your financial goal has been added. Keep saving and make your dreams come true!
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setnotify(false)}
+              aria-label="Close notification"
+              className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
   <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
           <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
             <div className="flex items-center gap-3">
