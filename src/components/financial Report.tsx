@@ -599,19 +599,19 @@ const FinancialReport = () => {
                {navItems.map(({ label, icon: Icon }) => {
                  const routes: Record<string, string> = {
                    "Recurring Expense": "/getrecc",
-                   Budgeting: "/displaybudget",
+                   "Budgeting": "/displaybudget",
                    "Financial Planning": "/Goals",
                    "Financial Report": "/financialReport",
-                   "Add Expense": "/CreateExpense",
+                   "All expenses": "/CreateExpense",
                  };
                  const active = location.pathname === routes[label];
                  const isAddExpense = label === "Add Expense";
                  const shortLabel: Record<string, string> = {
                    "Recurring Expense": "Recurring",
-                   Budgeting: "Budget",
+                   "Budgeting": "Budget",
                    "Financial Planning": "Planning",
                    "Financial Report": "Reports",
-                   "Add Expense": "Add expense",
+                   "All expenses": "All expenses",
                  };
      
                  return (
