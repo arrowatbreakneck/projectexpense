@@ -58,11 +58,11 @@ const navigate = useNavigate();
         );
 
         const messagefromserver = await sendingValues.json();
-        if(messagefromserver.ok){
+       
  formik.resetForm();
           setnotify(true);
 
-        }
+      
         console.log("data:", messagefromserver);
       } catch (error) {
         console.log("error");
@@ -154,7 +154,7 @@ const handleNavigation = (label: string) => {
                 your expense Added Successfully!
               </h3>
               <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
-                Your financial expense has been added!
+                Your financial expense has been added !
               </p>
             </div>
 

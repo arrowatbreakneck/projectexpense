@@ -538,17 +538,7 @@ const FinancialReport = () => {
      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827] text-white shadow-lg">
              <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-8">
                <div className="flex items-center gap-3">
-                 <div >
-                   {/* <FaChartPie /> */}
-                 </div>
-      
-                 {/* <div> */}
-                   {/* <h1 className="text-xl font-extrabold tracking-tight text-slate-800 sm:text-2xl">
-                     Fina<span className="text-indigo-600">nsio</span>
-                   </h1>
-                   <p className="text-xs text-slate-500">
-                     Your personal finance space
-                   </p> */}
+                
                       <a href="/profilePage" className="flex items-center gap-3">
                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-400 to-violet-600 shadow-lg shadow-indigo-500/20">
                    <svg
