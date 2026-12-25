@@ -90,7 +90,7 @@ const Home = () => {
         );
 
         const serverResponse = await signinActivate.json();
-        console.log("data:", serverResponse);
+        // console.log("data:", serverResponse);
 
         if (!signinActivate.ok) {
           showNotification(
@@ -132,7 +132,7 @@ const Home = () => {
         );
 
         const serverloginResponse = await loginActivate.json();
-        console.log("data:", serverloginResponse);
+        // console.log("data:", serverloginResponse);
 
         if (loginActivate.ok && serverloginResponse.token) {
           localStorage.setItem("token", serverloginResponse.token);
