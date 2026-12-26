@@ -7,7 +7,7 @@ import {
   
   FaChartPie,
   FaWallet,
-  FaFileAlt,
+  
   FaPlusCircle,
  
   
@@ -26,6 +26,7 @@ import {
   FaTrash,
   FaTimes,
   FaSave,
+  FaReceipt,
 } from "react-icons/fa";
 
 interface RecurringExpense {
@@ -131,7 +132,7 @@ const DisplayReccuringExpense = () => {
       "Recurring Expense": "/getrecc",
       "Budgeting": "/displaybudget",
       "Financial Planning": "/Goals",
-      "Financial Report": "/financialReport",
+      "All expense": "/CreateExpense",
       "create reccuring": "/reccExp",
     };
  const route = routes[label];
@@ -303,7 +304,7 @@ const DisplayReccuringExpense = () => {
     { label: "Recurring Expense", icon: FaRedo },
     { label: "Budgeting", icon: FaWallet },
     { label: "Financial Planning", icon: FaChartPie },
-    { label: "Financial Report", icon: FaFileAlt },
+    { label: "All expenses", icon: FaReceipt },
     { label: "create reccuring", icon: FaPlusCircle },
   ];
   return (
@@ -384,7 +385,7 @@ const DisplayReccuringExpense = () => {
                    "Recurring Expense": "/getrecc",
                    "Budgeting": "/displaybudget",
                    "Financial Planning": "/Goals",
-                   "Financial Report": "/financialReport",
+                   "All expenses": "/CreateExpense",
                    "create reccuring": "/reccExp",
                  };
                  const active = location.pathname === routes[label];
@@ -393,7 +394,7 @@ const DisplayReccuringExpense = () => {
                    "Recurring Expense": "Recurring",
                    "Budgeting": "Budget",
                    "Financial Planning": "Planning",
-                   "Financial Report": "Reports",
+                   "All expenses": "All expenses",
                    "create reccuring": "Add reccuring",
                  };
      
