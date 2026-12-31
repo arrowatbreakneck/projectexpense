@@ -11,7 +11,7 @@ import {
   FaPlusCircle,
   FaUserEdit,
   FaEnvelope,
-  FaCamera,
+ 
   FaSave,
   FaTimes,
   FaCog,
