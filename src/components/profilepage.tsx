@@ -143,7 +143,7 @@ const handleSave = async () => {
     setNewPic(updatedUser.profilePic ?? "");
     setSelectedImage(null);
     setalter(false);
-    window.location.reload();
+    // window.location.reload();
 
   } catch (error) {
     console.error("Error updating profile:", error);
