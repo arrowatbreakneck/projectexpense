@@ -11,7 +11,7 @@ import {
   FaPlusCircle,
   FaUserEdit,
   FaEnvelope,
- 
+  FaCamera,
   FaSave,
   FaTimes,
   FaCog,
@@ -22,7 +22,7 @@ import {
 const ProfilePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+ 
   const [user, setUser] = useState<{
     fullname: string;
     email: string;
@@ -30,7 +30,6 @@ const ProfilePage = () => {
   } | null>(null);
  
   const [alter, setalter] = useState(false);
-  const [newName, setNewName] = useState("");
   const [newPic, setNewPic] = useState("");
  
   
@@ -56,7 +55,6 @@ const ProfilePage = () => {
         const data = await res.json();
  
         setUser(data);
-        setNewName(data.fullname ?? "");
         setNewPic(data.profilePic ?? "");
       } catch (err) {
         console.error("Error fetching profile:", err);
@@ -107,49 +105,7 @@ const handleBudget =()=>{
     if (route) navigate(route);
   };
  
- 
-const handleSave = async () => {
-  try {
-    const formData = new FormData();
 
-    formData.append("fullname", newName);
-
-    if (selectedImage) {
-      formData.append("profilePic", selectedImage);
-    }
-
-    const updatePro = await fetch(
-      "https://backend-projectexpense.onrender.com/api/profile/updateProfile",
-      {
-        method: "PUT",
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: formData,
-      }
-    );
-
-    if (!updatePro.ok) {
-      throw new Error("Failed to update profile");
-    }
-
-    const updated = await updatePro.json();
-
-console.log("Backend response:", updated);
-
- const updatedUser = updated.user || updated;
-
-setUser(updatedUser);
-setNewName(updatedUser.fullname ?? "");
-setNewPic(updatedUser.profilePic ?? "");
-setSelectedImage(null);
-setalter(false);
-  } catch (err) {
-    console.error("Error updating profile:", err);
-  }
-};
-
- 
   const navItems = [
     { label: "Recurring Expense", icon: FaRedo },
     { label: "Budgeting", icon: FaWallet },
@@ -251,10 +207,9 @@ setalter(false);
  
                 <img
                   src={
-  newPic ||
-  user?.profilePic ||
-  "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
-}
+                    user?.profilePic ||
+                    "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
+                  }
                   alt={user?.fullname}
                   className="mx-auto mt-3 h-20 w-20 rounded-full border-4 border-white object-cover shadow-md ring-2 ring-indigo-200 sm:h-24 sm:w-24"
                 />
@@ -296,7 +251,7 @@ setalter(false);
             const isAddExpense = label === "Add Expense";
             const shortLabel: Record<string, string> = {
               "Recurring Expense": "Recurring",
-              "Budgeting": "Budget",
+              Budgeting: "Budget",
               "Financial Planning": "Planning",
               "Financial Report": "Reports",
               "Add Expense": "Add expense",
@@ -428,91 +383,177 @@ setalter(false);
               <div className="relative shrink-0">
                 <img
                   src={
-  newPic ||
-  user?.profilePic ||
-  "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
-}
+                    newPic ||
+                    user?.profilePic ||
+                    "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
+                  }
                   alt={user?.fullname}
                   className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg ring-2 ring-indigo-200 sm:h-36 sm:w-36"
                 />
  
                 <div className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-sm text-white shadow">
-                 
+                  <FaCamera />
                 </div>
               </div>
  
               
               <div className="w-full min-w-0 flex-1 text-center sm:text-left">
                 {alter ? (
-                  <div className="space-y-5">
-                    <div>
-                      <label
-                        htmlFor="fullname"
-                        className="mb-2 block text-sm font-semibold text-slate-700"
-                      >
-                        Fullname
-                      </label>
-                      <input
-                        id="fullname"
-                        type="text"
-                        value={newName}
-                        onChange={(e) => setNewName(e.target.value)}
-                        placeholder="Enter your full name"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
-                      />
-                    </div>
- 
-                
-<div>
-  <label
-    htmlFor="profilePic"
-    className="mb-2 block text-sm font-semibold text-slate-700"
-  >
-    Upload Profile Picture
-  </label>
+                  <Formik
+                    enableReinitialize
+                    initialValues={{
+                      fullname: user?.fullname ?? "",
+                      profilePic: null as File | null,
+                    }}
+                    validate={(values) => {
+                      const errors: { fullname?: string; profilePic?: string } = {};
+                      if (!values.fullname.trim()) {
+                        errors.fullname = "Full name is required";
+                      }
+                      if (values.profilePic && !values.profilePic.type.startsWith("image/")) {
+                        errors.profilePic = "Please select a valid image file";
+                      }
+                      if (values.profilePic && values.profilePic.size > 5 * 1024 * 1024) {
+                        errors.profilePic = "Image must be 5 MB or smaller";
+                      }
+                      return errors;
+                    }}
+                    onSubmit={async (values, { setSubmitting, setStatus }) => {
+                      setStatus(undefined);
+                      try {
+                        const formData = new FormData();
+                        formData.append("fullname", values.fullname.trim());
+                        if (values.profilePic) {
+                          formData.append("profilePic", values.profilePic);
+                        }
 
-  <input
-    id="profilePic"
-    type="file"
-    accept="image/*"
-    onChange={(e) => {
-      const file = e.target.files?.[0];
+                        const updatePro = await fetch(
+                          "https://backend-projectexpense.onrender.com/api/profile/updateProfile",
+                          {
+                            method: "PUT",
+                            headers: {
+                              Authorization: `Bearer ${localStorage.getItem("token")}`,
+                            },
+                            body: formData,
+                          }
+                        );
 
-      if (file) {
-        setSelectedImage(file);
-        setNewPic(URL.createObjectURL(file));
-      }
-    }}
-    className="w-full rounded-xl border border-slate-200
-    bg-slate-50 px-4 py-3 text-sm"
-  />
-</div>
+                        const responseData = await updatePro.json();
+                        if (!updatePro.ok) {
+                          throw new Error(
+                            responseData?.message || responseData?.error || "Failed to update profile"
+                          );
+                        }
 
- 
-                    <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
-                      <button
-                        type="button"
-                        onClick={handleSave}
-                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-lg"
-                      >
-                        <FaSave />
-                        Save Changes
-                      </button>
- 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNewName(user?.fullname ?? "");
-                          setNewPic(user?.profilePic ?? "");
-                          setalter(false);
-                        }}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
-                      >
-                        <FaTimes />
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
+                        // Supports both { user: {...} } and direct user-object responses.
+                        const updatedUser = responseData.user ?? responseData;
+                        if (!updatedUser?.fullname) {
+                          throw new Error("The server did not return the updated user details");
+                        }
+
+                        setUser(updatedUser);
+                        setNewPic(updatedUser.profilePic ?? "");
+                        setalter(false);
+                      } catch (err) {
+                        console.error("Error updating profile:", err);
+                        setStatus(
+                          err instanceof Error ? err.message : "Unable to update profile"
+                        );
+                      } finally {
+                        setSubmitting(false);
+                      }
+                    }}
+                  >
+                    {({ isSubmitting, status, setFieldValue, values }) => (
+                      <Form className="w-full space-y-5" noValidate>
+                        <div>
+                          <label
+                            htmlFor="fullname"
+                            className="mb-2 block text-sm font-semibold text-slate-700"
+                          >
+                            Fullname
+                          </label>
+                          <Field
+                            id="fullname"
+                            name="fullname"
+                            type="text"
+                            placeholder="Enter your full name"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                          />
+                          <ErrorMessage
+                            name="fullname"
+                            component="p"
+                            className="mt-2 text-xs font-medium text-rose-600"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="profilePic"
+                            className="mb-2 block text-sm font-semibold text-slate-700"
+                          >
+                            Upload Profile Picture
+                          </label>
+                          <input
+                            id="profilePic"
+                            name="profilePic"
+                            type="file"
+                            accept="image/*"
+                            onChange={(event) => {
+                              const file = event.currentTarget.files?.[0] ?? null;
+                              setFieldValue("profilePic", file);
+                              if (file) {
+                                setNewPic(URL.createObjectURL(file));
+                              } else {
+                                setNewPic(user?.profilePic ?? "");
+                              }
+                            }}
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                          />
+                          {values.profilePic && (
+                            <p className="mt-2 text-xs text-slate-500">
+                              Selected: {values.profilePic.name}
+                            </p>
+                          )}
+                          <ErrorMessage
+                            name="profilePic"
+                            component="p"
+                            className="mt-2 text-xs font-medium text-rose-600"
+                          />
+                        </div>
+
+                        {status && (
+                          <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">
+                            {status}
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
+                          <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            <FaSave />
+                            {isSubmitting ? "Saving..." : "Save Changes"}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={isSubmitting}
+                            onClick={() => {
+                              setNewPic(user?.profilePic ?? "");
+                              setalter(false);
+                            }}
+                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-60"
+                          >
+                            <FaTimes />
+                            Cancel
+                          </button>
+                        </div>
+                      </Form>
+                    )}
+                  </Formik>
                 ) : (
                   <>
                     {/* <p className="mb-1 text-sm font-medium text-indigo-600">
