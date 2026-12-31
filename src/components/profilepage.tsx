@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
- 
+
 import {
   FaRedo,
   FaChartPie,
@@ -22,6 +22,7 @@ import {
 const ProfilePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [user, setUser] = useState<{
     fullname: string;
     email: string;
@@ -106,36 +107,45 @@ const handleBudget =()=>{
     if (route) navigate(route);
   };
  
-  const handleSave = async () => {
-    try {
-      const updatePro = await fetch(
-        "https://backend-projectexpense.onrender.com/api/profile/updateProfile",
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-          body: JSON.stringify({
-            fullname: newName,
-            profilePic: newPic || user?.profilePic,
-          }),
-        }
-      );
  
-      if (!updatePro.ok) {
-        throw new Error("Failed to update profile");
-      }
- 
-      const updated = await updatePro.json();
-      setUser(updated);
-      setNewName(updated.fullname ?? "");
-      setNewPic(updated.profilePic ?? "");
-      setalter(false);
-    } catch (err) {
-      console.error("Error updating profile:", err);
+const handleSave = async () => {
+  try {
+    const formData = new FormData();
+
+    formData.append("fullname", newName);
+
+    if (selectedImage) {
+      formData.append("profilePic", selectedImage);
     }
-  };
+
+    const updatePro = await fetch(
+      "https://backend-projectexpense.onrender.com/api/profile/updateProfile",
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: formData,
+      }
+    );
+
+    if (!updatePro.ok) {
+      throw new Error("Failed to update profile");
+    }
+
+    const updated = await updatePro.json();
+
+    setUser(updated.user);
+    setNewName(updated.user.fullname ?? "");
+    setNewPic(updated.user.profilePic ?? "");
+    setSelectedImage(null);
+    setalter(false);
+
+  } catch (err) {
+    console.error("Error updating profile:", err);
+  }
+};
+
  
   const navItems = [
     { label: "Recurring Expense", icon: FaRedo },
@@ -238,9 +248,10 @@ const handleBudget =()=>{
  
                 <img
                   src={
-                    user?.profilePic ||
-                    "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
-                  }
+  newPic ||
+  user?.profilePic ||
+  "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
+}
                   alt={user?.fullname}
                   className="mx-auto mt-3 h-20 w-20 rounded-full border-4 border-white object-cover shadow-md ring-2 ring-indigo-200 sm:h-24 sm:w-24"
                 />
@@ -414,10 +425,10 @@ const handleBudget =()=>{
               <div className="relative shrink-0">
                 <img
                   src={
-                    user?.profilePic ||
-                    newPic ||
-                    "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
-                  }
+  newPic ||
+  user?.profilePic ||
+  "https://placehold.co/160x160/e0e7ff/4338ca?text=Profile"
+}
                   alt={user?.fullname}
                   className="h-32 w-32 rounded-full border-4 border-white object-cover shadow-lg ring-2 ring-indigo-200 sm:h-36 sm:w-36"
                 />
@@ -448,22 +459,32 @@ const handleBudget =()=>{
                       />
                     </div>
  
-                    <div>
-                      <label
-                        htmlFor="profilePic"
-                        className="mb-2 block text-sm font-semibold text-slate-700"
-                      >
-                       paste img address here 
-                      </label>
-                      <input
-                        id="profilePic"
-                        type="text"
-                        value={newPic}
-                        onChange={(e) => setNewPic(e.target.value)}
-                        placeholder="Paste an image URL"
-                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
-                      />
-                    </div>
+                
+<div>
+  <label
+    htmlFor="profilePic"
+    className="mb-2 block text-sm font-semibold text-slate-700"
+  >
+    Upload Profile Picture
+  </label>
+
+  <input
+    id="profilePic"
+    type="file"
+    accept="image/*"
+    onChange={(e) => {
+      const file = e.target.files?.[0];
+
+      if (file) {
+        setSelectedImage(file);
+        setNewPic(URL.createObjectURL(file));
+      }
+    }}
+    className="w-full rounded-xl border border-slate-200
+    bg-slate-50 px-4 py-3 text-sm"
+  />
+</div>
+
  
                     <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
                       <button
