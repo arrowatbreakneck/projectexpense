@@ -135,12 +135,15 @@ const handleSave = async () => {
 
     const updated = await updatePro.json();
 
-    setUser(updated.user);
-    setNewName(updated.user.fullname ?? "");
-    setNewPic(updated.user.profilePic ?? "");
-    setSelectedImage(null);
-    setalter(false);
+console.log("Backend response:", updated);
 
+ const updatedUser = updated.user || updated;
+
+setUser(updatedUser);
+setNewName(updatedUser.fullname ?? "");
+setNewPic(updatedUser.profilePic ?? "");
+setSelectedImage(null);
+setalter(false);
   } catch (err) {
     console.error("Error updating profile:", err);
   }
@@ -293,7 +296,7 @@ const handleSave = async () => {
             const isAddExpense = label === "Add Expense";
             const shortLabel: Record<string, string> = {
               "Recurring Expense": "Recurring",
-              Budgeting: "Budget",
+              "Budgeting": "Budget",
               "Financial Planning": "Planning",
               "Financial Report": "Reports",
               "Add Expense": "Add expense",
@@ -434,7 +437,7 @@ const handleSave = async () => {
                 />
  
                 <div className="absolute bottom-1 right-1 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-sm text-white shadow">
-                  <FaCamera />
+                 
                 </div>
               </div>
  
