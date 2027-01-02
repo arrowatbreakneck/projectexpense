@@ -602,7 +602,7 @@ const FinancialReport = () => {
                    "Budgeting": "/displaybudget",
                    "Financial Planning": "/Goals",
                    "Financial Report": "/financialReport",
-                   "All expenses": "/CreateExpense",
+                   "All expenses": "/displayingExpense",
                  };
                  const active = location.pathname === routes[label];
                  const isAddExpense = label === "Add Expense";
