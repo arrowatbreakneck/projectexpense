@@ -136,11 +136,11 @@ const handleSave = async () => {
       throw new Error(updated.message || "Profile update failed");
     }
 
-    const updatedUser = updated.user || updated;
+    // const updatedUser = updated.user || updated;
 
-    setUser(updatedUser);
-    setNewName(updatedUser.fullname ?? "");
-    setNewPic(updatedUser.profilePic ?? "");
+    // setUser(updatedUser);
+    // setNewName(updatedUser.fullname ?? "");
+    // setNewPic(updatedUser.profilePic ?? "");
     setSelectedImage(null);
     setalter(false);
     // window.location.reload();
